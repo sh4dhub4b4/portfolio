@@ -305,7 +305,19 @@ const ESSAYS=[
   [5,"LocalBrain: an API from a website that never intended one","One Playwright session, one SSE network-tap. Patching a ChatGPT browser chat into an OpenAI/Anthropic/MCP-shaped endpoint — with 99 offline tests — taught me more about contracts than any spec."]
 ];
 let projects=JSON.parse(JSON.stringify(window.PORTFOLIO_DATA||[]));
-const owner=location.hash==="#admin";
+let owner=false;
+const ADMIN_HASH="c9175de587a07ae026fb5202a03e4216c85f16c6ccbbc0b3051669d3bd18cbf6";
+function applyAdmin(){owner=true;sessionStorage.setItem("adnanos_admin","1");document.body.classList.add("owner");document.title="adnan/OS — desktop portfolio [admin — editable]";renderIcons();renderLand();wins.forEach(w=>renderWin(w));}
+async function tryAdmin(p){
+  const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(p||""));
+  const hex=Array.from(new Uint8Array(buf),b=>b.toString(16).padStart(2,"0")).join("");
+  if(hex===ADMIN_HASH){applyAdmin();return true;}
+  alert("Wrong passcode.");return false;
+}
+if(location.hash==="#admin"){
+  if(sessionStorage.getItem("adnanos_admin")==="1")applyAdmin();
+  else{const p=prompt("This page is admin-locked. Passcode:");if(p)tryAdmin(p);}
+}
 const KEY="adnanos_v1";
 function loadPrefs(){
   try{const d=JSON.parse(localStorage.getItem(KEY));

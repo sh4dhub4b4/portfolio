@@ -124,4 +124,26 @@ To change what appears on the PDF: edit the section headers/sizes inside `downlo
 - **Never commit secrets.** Nothing here calls an external API or sends data anywhere; keep it that way.
 - Type `help` in the terminal to see the full command catalog.
 
+## 10. The admin lock (who can edit projects)
+
+The admin surface (`?admin` arm icon, ＋ new project) used to open for anyone who appended `#admin` to the URL. It's now password-protected:
+
+- Go to `https://sh4dhub4b4.github.io/portfolio/#admin` → you're asked for a **passcode**.
+- **Default passcode: `adnan-mint`** (lowercase). Once entered, admin stays unlocked for that browser tab until you close it.
+- Guests who type a wrong passcode just get "Wrong passcode." — they can't create, edit, delete, or export projects.
+
+**Changing the passcode**: in `index.html`, search `ADMIN_HASH` — it holds the SHA-256 hex of the passcode (so the passcode itself never appears in the source). To set a new one, compute its SHA-256 and paste it in. Any terminal powershell one-liner:
+
+```powershell
+$m=[Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes("your-new-passcode")); ($m|ForEach-Object{$_.ToString("x2")}) -join ""
+```
+
+and a browser one-liner (DevTools console):
+
+```js
+(async()=>{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("your-new-passcode"));console.log([...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""));})()
+```
+
+> **Honest limitation**: this site is a static page on GitHub Pages — there's no server, so the check happens in your browser. A determined attacker who reads the source can technically bypass the gate by editing `owner` in DevTools. This stops casual visitors (which is what the complaint was about). If you ever need a lock that can't be bypassed client-side, that requires a real backend/login — say the word and I'll show you the options (a tiny Supabase/Auth0 login, or a forms-based contact in the meantime).
+
 That's the whole surface. Most edits are "change a string in `data.js` or `index.html` → push → refresh".
