@@ -1,0 +1,154 @@
+% =====================================================================
+%  Adnan Sami — Resume (LaTeX)
+%  Rebuilt per owner wishlist: sayable-only bullets, hobby-time interests
+%  separate, correct statuses, no non-authored work. Compile: pdflatex adnan_resume.tex
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+% --- Layout -----------------------------------------------------------
+\usepackage[margin=0.6in]{geometry}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{ragged2e}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{accent}{RGB}{20,60,120}
+
+\setlist[itemize]{nosep, leftmargin=*, topsep=1pt}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+\titleformat{\section}{\large\bfseries\color{accent}}{}{0pt}{}[\vspace{-2pt}\rule{\textwidth}{0.4pt}]
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+
+% =====================================================================
+\begin{document}
+
+% --- Header -----------------------------------------------------------
+\begin{center}
+  {\LARGE\bfseries Adnan Sami}\\[2pt]
+  {\small Developer \& Security Enthusiast}
+  \vspace{2pt}
+
+  {\small Dhaka 1212, Bangladesh \textbullet\ +88 01848130253 \textbullet\
+  \href{mailto:20020110imas@gmail.com}{20020110imas@gmail.com} \textbullet\
+  \href{https://github.com/sh4dhub4b4}{github.com/sh4dhub4b4} \textbullet\
+  \href{https://www.linkedin.com/in/adnan-sami-7993b7332}{linkedin.com/in/adnan-sami-7993b7332}}
+\end{center}
+
+% --- Summary ----------------------------------------------------------
+\section{Summary}
+Computer Science undergraduate (GPA 3.95/4.00, BOSS Award) and AWS Certified Cloud
+Practitioner. Full-stack developer in Golang, React, and Python with a focus on
+microservices architecture, agentic AI tooling, and web security. Builds range from CTF
+platforms and code-execution systems to React Native mobile products and rental-marketplace
+websites. Gold badge holder on HackerRank and LeetCode.
+
+% --- Education -------------------------------------------------------
+\section{Education}
+\textbf{University of Information Technology Sciences (UITS)}, Dhaka \hfill \textit{Autumn 2023 -- Present}\\
+B.Sc. in Computer Science \& Engineering, \textbf{GPA: 3.95/4.00}\\
+\emph{Awards:} BOSS Award (Autumn 2023); Champion -- Logicraft 2024
+
+\vspace{2pt}
+\textbf{Uttara High School and College}, Dhaka \hfill \textit{2021}\\
+Higher Secondary Certificate (HSC)
+
+% --- Technical Skills -------------------------------------------------
+\section{Technical Skills}
+\begin{tabular}{@{}>{\bfseries}p{2.2cm}p{\dimexpr\textwidth-2.2cm\relax}@{}}
+Languages    & Golang, Python, C++, Java, JavaScript, TypeScript, SQL \\
+Frontend/UX  & React.js, Next.js, Redux, Vite, Tailwind CSS \\
+Mobile       & React Native (Expo), Flutter \\
+Backend      & Gin, FastAPI, Flask, Express, Supabase, Clerk, Redis, PostgreSQL (Neon), Render \\
+Infra        & Docker, Kubernetes, Nginx, Cloudflare Tunnel, Git/GitHub Actions \\
+AI/Agents    & MCP, Playwright, agent orchestration, LLM API integration (Mistral, Groq) \\
+Concepts     & Data Structures, Algorithms (DSU, Segment Trees), Cybersecurity (CTF), Microservices \\
+\end{tabular}
+
+% --- Projects ---------------------------------------------------------
+\section{Projects}
+
+\textbf{Rental Marketplace Suite (3 generations of the same domain)} \hfill \textit{v1 Completed, v2--v3 In progress}\\
+\textit{React/MERN, TypeScript, Go microservices, React Native (Expo), Supabase}\\
+(1) \textbf{Smart-Rent-System} — Airbnb-style web rental platform (real-time chat, maps, reviews,
+bookings, OAuth; open-source contributor, SWoC 2026). (2) \textbf{Smart-Thikana} — TypeScript web
+app adding City-Corporation tax-key landlord verification and reputation. (3) \textbf{RentMatch} —
+Go microservices + Expo RN mobile rental matching (swipe feed, landlord dashboard, Supabase JWT
+auth, OpenAPI-codegen client).
+
+\textbf{Full Stack: CTF Competition Platform} \hfill \textit{Paused (~70\%)}\\
+\textit{Go (Gin), Next.js, PostgreSQL, Redis, Docker}\\
+Scalable cybersecurity training platform: auth \& teams, challenge CRUD, flag validation,
+leaderboard; high-performance REST APIs in Go, session management via Redis, JWT middleware.
+
+\textbf{agentx: ChatGPT API Bridge (LocalBrain)} \hfill \textit{Ongoing}\\
+\textit{Python, Playwright, FastAPI, MCP}\\
+Proxies a ChatGPT browser session as a local API server exposing Anthropic/OpenAI/MCP-compatible
+endpoints; SSE network-tap capture, session persistence; 99 offline tests.
+
+\textbf{polyglot-microservices / ACE --- Code Execution Platform} \hfill \textit{In progress}\\
+\textit{C++, Kubernetes, Docker}\\
+Zero-trust microservices architecture spinning up isolated, resource-constrained execution
+environments on demand for a code-execution and CTF platform (companion SRS/BRS/K8s docs).
+
+\textbf{DataForge / GoScraper --- GUI Scraper Builder} \hfill \textit{Completed}\\
+\textit{Go; earlier prototype in Python}\\
+Desktop tool for building scrapers visually: field mapping, CSS selectors, a custom data-cleaning
+formula DSL, pagination, CSV/JSON export, live execution logging.
+
+\textbf{Agentic Workflow --- Context Compiler (v0.1)} \hfill \textit{Ongoing}\\
+\textit{TypeScript, MiniSearch}\\
+Deterministic context-constructor for a hierarchical multi-agent workflow: dependency-aware
+context compilation with provenance from task + repo + artifact graphs.
+
+\textbf{Completed (smaller)}: Doc Management System (Express/pdfmake), Chef Alaadin AI recipe
+recommender, Debian browser-terminal container.
+
+\textbf{Hobby-time exploration} \hfill \textit{---}\\
+I'm also interested in and actively exploring in my spare time: hand-tracked AR / computer
+vision (OpenCV, MediaPipe), browser-based code recording (Monaco), HTTP chat apps (Python +
+SQLite, session security), scraping and automation tooling (Playwright, Apify), and
+Cloudflare-tunneled multiplayer games (FastAPI WebSockets).
+
+\textbf{Learning practice (HackerRank Gold / LeetCode)}: DSU, Segment Trees, sorting \& search,
+recursion, linked lists.
+
+% --- Experience -------------------------------------------------------
+\section{Experience}
+\textbf{Inovace Technologies Ltd}, Dhaka \hfill \textit{Mar 2025 -- May 2025}\\
+Intern
+\begin{itemize}
+  \item Designed product schematics and implemented QA procedures improving assembly accuracy.
+  \item Collaborated with engineering teams to meet production goals.
+\end{itemize}
+
+\textbf{UITS Cyber Security Wing}, Dhaka \hfill \textit{Nov 2023 -- Present}\\
+Member
+\begin{itemize}
+  \item Mentored new members in CTF strategies and web security.
+  \item Managed collaborations with external university cybersecurity clubs.
+\end{itemize}
+
+% --- Achievements -----------------------------------------------------
+\section{Achievements \& Certifications}
+\begin{itemize}
+  \item AWS Certified Cloud Practitioner \hfill \textit{2026}
+  \item Finalist -- MIST Hackathon \hfill \textit{2025}
+  \item Champion -- Logicraft (UITS Skillathon) \hfill \textit{2024}
+  \item BOSS Award -- Best Outstanding Student, Autumn Semester \hfill \textit{2023}
+  \item Top 10 -- UITS Cyber Security Contest \hfill \textit{2023}
+  \item Gold badge -- HackerRank, LeetCode
+\end{itemize}
+
+% --- Languages --------------------------------------------------------
+\section{Languages}
+English: Fluent \textbullet\ Bangla: Native
+
+\end{document}

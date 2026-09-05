@@ -125,6 +125,20 @@ a{color:var(--acc)}
 .accrow button{width:26px;height:26px;border-radius:99px;border:2px solid transparent;cursor:pointer;transition:transform .12s}
 .accrow button:hover{transform:scale(1.18)}
 .accrow button.sel{border-color:var(--wfg)}
+.gwrap{display:flex;flex-direction:column;gap:10px;align-items:center;padding-top:2px}
+.gwrap canvas{background:var(--term);border:1px solid var(--wline);border-radius:10px}
+.gscore{font-size:1.1rem;font-weight:800;font-family:var(--mono)}
+.ghint{font-size:.66rem;color:var(--wmut)}
+.gpad{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:240px}
+.gpad button{height:78px;border:none;border-radius:10px;opacity:.8;transition:transform .08s}
+.gpad button:hover{opacity:1}
+.gpad button.lit{filter:brightness(1.3);transform:scale(.97)}
+.files{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:start}
+.files .fl{display:flex;flex-direction:column;gap:3px}
+.files .fl button{text-align:left;padding:6px 8px;border:none;border-radius:7px;font-size:.76rem;color:var(--wmut);font-family:var(--mono)}
+.files .fl button:hover{background:var(--wbg2);color:var(--wfg)}
+.files .fl button.on{background:var(--wbg2);color:var(--acc);font-weight:600}
+.files pre{background:var(--term);border:1px solid var(--wline);border-radius:8px;padding:10px;font-family:var(--mono);font-size:.68rem;overflow:auto;white-space:pre-wrap;word-break:break-word;min-height:220px;max-height:300px;margin:0}
 
 /* terminal */
 .term{background:var(--term);height:100%;padding:12px;font-size:.8rem;line-height:1.55;overflow:auto;cursor:text}
@@ -308,7 +322,7 @@ if(owner){document.body.classList.add("owner");document.title="adnan/OS — desk
 /* ================= window manager ================= */
 let zTop=10,wins=[];
 function openApp(kind,opt){
-  const map={about:"About",projects:"Projects",terminal:"Terminal",settings:"Settings",editor:"New project",essays:"Writings"};
+  const map={about:"About",projects:"Projects",terminal:"Terminal",settings:"Settings",editor:"New project",essays:"Writings",files:"Files",gsnake:"Snake",g2048:"2048",gsimon:"Simon"};
   if(kind==="project"){const p=projects.find(x=>x.id===opt);openWin("project:"+p.id,p.name);return;}
   if(kind==="essays"){openWin("essays","Writings");return;}
   openWin(kind,map[kind]);
@@ -319,15 +333,15 @@ function openWin(id,title){
   const w={id,title:title||id,x:56+Math.min(wins.length*26,200),y:46+Math.min(wins.length*24,150),z:++zTop,min:false,max:false,kind:id.split(":")[0]};
   wins.push(w);renderWin(w);
 }
-function closeWin(id){wins=wins.filter(w=>w.id!==id);document.getElementById("win-"+cssid(id))?.remove();renderTask();}
-function focus(w){w.z=++zTop;w.min=false;const el=document.getElementById("win-"+cssid(w.id));if(el)el.style.display="";document.querySelectorAll(".win").forEach(x=>x.classList.toggle("active",x.dataset.wid===cssid(w.id)));renderTask();
+function closeWin(id){const w=wins.find(x=>x.id===id);if(w&&GAMES[w.kind])GAMES[w.kind].active=false;if(activeGame===w?.kind)activeGame="";wins=wins.filter(x=>x.id!==id);document.getElementById("win-"+cssid(id))?.remove();renderTask();}
+function focus(w){w.z=++zTop;w.min=false;const el=document.getElementById("win-"+cssid(w.id));if(el)el.style.display="";document.querySelectorAll(".win").forEach(x=>x.classList.toggle("active",x.dataset.wid===cssid(w.id)));activeGame=w.kind[0]==="g"?w.kind:"";renderTask();
   const ti=el?.querySelector(".term input");if(ti&&w.kind==="terminal")ti.focus();}
 function cssid(id){return String(id).replace(/[^a-z0-9]/gi,"_");}
 function renderTask(){
   document.getElementById("taskwins").innerHTML=wins.map(w=>`<button class="mono${w.min?"":""}" onclick="taskGo('${w.id}')">• ${w.title}</button>`).join("");
 }
 function taskGo(id){const w=wins.find(x=>x.id===id);if(w.min){w.min=false;const el=document.getElementById("win-"+cssid(id));if(el)el.style.display="";}focus(w);}
-function SZ(kind){return kind==="terminal"?[680,400]:kind==="project"?[640,500]:kind==="essays"?[580,480]:kind==="editor"?[560,560]:[540,460];}
+function SZ(kind){return kind==="terminal"?[680,400]:kind==="project"?[640,500]:kind==="essays"?[580,480]:kind==="editor"?[560,560]:kind==="files"?[680,500]:kind[0]==="g"?[540,580]:[540,460];}
 function renderWin(w){
   document.getElementById("menu").classList.remove("open");
   const prev=document.getElementById("win-"+cssid(w.id));
@@ -343,6 +357,11 @@ function renderWin(w){
   document.body.appendChild(el);
   wire(w,el);
   if(w.kind==="terminal"){const i=el.querySelector(".term input");if(!hadInput)i.focus();}
+  if(w.kind==="files")initFiles(el);
+  if(w.kind==="gsnake")initGame(w,()=>gsnakeState(el));
+  if(w.kind==="g2048")initGame(w,()=>g2048State(el));
+  if(w.kind==="gsimon")initGame(w,()=>simonState(el));
+  if(w.kind[0]==="g")activeGame=w.kind;
   renderTask();
 }
 function wire(w,el){
@@ -396,7 +415,7 @@ function bodyFor(w){
       <div><span>I design</span>Flows that read like a product before a line of code: booking maps, chat, verification, agent pipelines.</div>
       <div><span>I build</span>Go / Python / TypeScript backends, React front ends, sandboxes and scrapers — wired end to end.</div>
     </div>
-    <div class="toolbar"><button class="btn" onclick="openApp('projects')">View projects</button><button class="btn" onclick="openApp('essays')">Writings</button><button class="btn primary" onclick="downloadTex()">Download resume (.tex)</button></div>
+    <div class="toolbar"><button class="btn" onclick="openApp('projects')">View projects</button><button class="btn" onclick="openApp('essays')">Writings</button><button class="btn primary" onclick="downloadPdf()">Download resume (PDF)</button></div>
     <div class="spacer"></div>
     <p class="lead mono" style="font-size:.78rem">&lt;your-email@example.com&gt; · github.com/&lt;handle&gt;<br><span style="opacity:.7">or type <b>terminal</b> → <b>help</b> in this OS</span></p>`;
   if(w.kind==="projects")return `
@@ -430,6 +449,10 @@ function bodyFor(w){
     <div class="toolbar"><button class="btn primary" onclick="saveProject()">Save project</button><button class="btn admin" onclick="exportData()">Export data.js</button><button class="btn" onclick="closeWin('editor')">Cancel</button></div>`;
   if(w.kind==="essays")return `<div class="k">Writings</div><p class="lead">Notes on projects I shipped, hollowed out, or repurposed.</p>`+
     ESSAYS.map(([id,t,body])=>{const p=projects.find(x=>x.id===id);return `<div class="proj" onclick="openApp('project',${id})"><span class="dot" style="background:hsl(${catHue(p?.cat||0)} 80% 55%)"></span><div style="flex:1;min-width:0"><div style="font-size:.86rem;font-weight:700;margin-bottom:2px">${t}</div><div style="font-size:.78rem;color:var(--wmut);line-height:1.5">${body}</div></div></div>`;}).join("");
+  if(w.kind==="files")return `<div class="k">Files</div><p class="lead" style="margin-bottom:12px">Read-only preview of files committed to this repo. <b>data.js</b> is where edits go — see <b>EDITOR.md</b>.</p><div class="files"><div class="fl"></div><pre></pre></div>`;
+  if(w.kind==="gsnake")return `<div class="k">Snake</div><div class="gwrap"><div class="gscore" id="gscore">0</div><canvas width="320" height="320"></canvas><div class="ghint">← ↑ → ↓ move · space = (re)start</div></div>`;
+  if(w.kind==="g2048")return `<div class="k">2048</div><div class="gwrap"><div class="gscore" id="gscore">0</div><canvas width="320" height="320"></canvas><div class="ghint">arrows / wasd · R = restart</div></div>`;
+  if(w.kind==="gsimon")return `<div class="k">Simon</div><div class="gwrap"><div class="gscore" id="gscore">0</div><div class="gpad"><button style="background:#e0524d"></button><button style="background:#8ed463"></button><button style="background:#f0b429"></button><button style="background:#4a90e2"></button></div><div class="ghint">watch the flash · repeat it · space = start</div></div>`;
   if(w.kind==="terminal")return `<div class="term"><div class="out" id="termout"><div style="opacity:.55;margin-bottom:8px">adnan/OS — type <b>help</b> for the catalog.</div></div><div class="in"><span style="color:var(--acc)">adnan@adnan-os</span><span style="color:var(--wmut)">:~$</span><input autocomplete="off" spellcheck="false"></div></div>`;
   return `<p class="lead">Unknown window.</p>`;
 }
@@ -471,9 +494,13 @@ function renderIcons(){
     projects:IC(`<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>`),
     essays:IC(`<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>`),
     site:IC(`<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.7 4 5.8 4 9s-1.3 6.3-4 9c-2.7-2.7-4-5.8-4-9s1.3-6.3 4-9z"/>`),
+    files:IC(`<path d="M3 8a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 13h6"/>`),
+    gsnake:IC(`<path d="M4 7h7m2 0h3c3 0 4 2.5 3 5s-4 1.5-5 3m0 4h-2"/>`),
+    g2048:IC(`<rect x="3" y="6" width="8" height="5" rx="1.5"/><rect x="13" y="6" width="8" height="5" rx="1.5"/><path d="M7 13v5h3"/>`),
+    gsimon:IC(`<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>`),
     editor:IC(`<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>`)
   };
-  const apps=[["terminal","Terminal",glyph.terminal,20],["settings","Settings",glyph.settings,315],["about","About me",glyph.about,215],["projects","Projects",glyph.projects,150],["essays","Writings",glyph.essays,265],["site","Website",glyph.site,225]];
+  const apps=[["terminal","Terminal",glyph.terminal,20],["settings","Settings",glyph.settings,315],["about","About me",glyph.about,215],["projects","Projects",glyph.projects,150],["essays","Writings",glyph.essays,265],["files","Files",glyph.files,245],["gsnake","Snake",glyph.gsnake,95],["g2048","2048",glyph.g2048,35],["gsimon","Simon",glyph.gsimon,280],["site","Website",glyph.site,225]];
   const quick=projects.filter(p=>p.group==="main").slice(0,3).map(p=>["project:"+p.id,p.name,p.name.slice(0,2).toUpperCase(),catHue(p.cat)]);
   document.getElementById("icons").innerHTML=[...apps,...(owner?[["editor","New project",glyph.editor,320]]:[]),...quick].map(([k,t,g,h,c])=>`
     <div class="icon ${c||""}" data-k="${k}" ondblclick="dbl('${k}')" onclick="sel(this)">
@@ -498,7 +525,7 @@ function renderLand(){
   const grouped=CATS.map(cat=>{const l=projects.filter(p=>p.cat===cat);if(!l.length)return "";return `<div class="grp">${cat}</div>`+l.map(p=>`<div class="crow" onclick="landOpen('project',${p.id})"><span class="dot" style="background:hsl(${catHue(cat)} 80% 55%)"></span><span class="nme">${p.name}${aiB(p)}</span><span class="chip ${stcl(p.status)}">${p.status}</span><span class="dsc">${p.desc}</span>${owner?`<button class="btn admin" style="padding:3px 8px;font-size:.66rem" onclick="event.stopPropagation();landEdit(${p.id})">✎</button>`:""}</div>`);}).join("");
   const essays=ESSAYS.map(([id,t,b])=>`<div class="crow" onclick="landOpen('project',${id})"><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:.92rem;margin-bottom:3px">${t}</div><div style="font-size:.8rem;color:var(--wmut);line-height:1.55">${b}</div></div></div>`).join("");
   const sc=id=>`document.getElementById('${id}').scrollIntoView({behavior:'smooth'})`;
-  const navB=`<button onclick="${sc('sec-projects')}">Projects</button><button onclick="${sc('sec-writings')}">Writings</button><button onclick="${sc('sec-about')}">About</button><button class="rsm" onclick="downloadTex()">Resume (.tex)</button><button onclick="viewOS()">Desktop ↗</button>${owner?`<button class="admin" onclick="viewOS();setTimeout(openEditorId,150)">＋ New</button>`:""}`;
+  const navB=`<button onclick="${sc('sec-projects')}">Projects</button><button onclick="${sc('sec-writings')}">Writings</button><button onclick="${sc('sec-about')}">About</button><button class="rsm" onclick="downloadPdf()">Resume</button><button onclick="viewOS()">Desktop ↗</button>${owner?`<button class="admin" onclick="viewOS();setTimeout(openEditorId,150)">＋ New</button>`:""}`;
   document.getElementById("site").innerHTML=`
     <header class="nav"><div class="in"><span class="logo"><span class="grad">adnan</span><span>/</span></span><nav>${navB}</nav></div></header>
     <section class="hero">
@@ -508,7 +535,7 @@ function renderLand(){
         <p class="lead">Security tooling, rental-marketplace platforms, AI-agent infrastructure — each one honest about where it stands: shipped, running, or paused. The same dataset powers this page and a working desktop OS below.</p>
         <div class="cta">
           <button class="btn primary" onclick="${sc('sec-projects')}">View projects</button>
-          <button class="btn" onclick="downloadTex()">Download resume (.tex)</button>
+          <button class="btn" onclick="downloadPdf()">Download resume (PDF)</button>
           <button class="btn" onclick="viewOS()">Enter the desktop ↗</button>
         </div>
       </div>
@@ -549,8 +576,85 @@ function renderLand(){
         <p class="lead">This page is generated from an editable dataset. Open the desktop, add or edit a project, and it appears here too; the same data exports to adnan_resume.tex.</p>
       </section>
     </main>
-    <footer id="foot"><div class="in"><span>adnan — security · rentals · agents</span><span><button style="color:var(--acc);border:none;background:none;cursor:pointer" onclick="viewOS()">enter the desktop ↗</button> · <button style="color:var(--acc);border:none;background:none;cursor:pointer" onclick="downloadTex()">resume .tex</button></span></div></footer>`;
+    <footer id="foot"><div class="in"><span>adnan — security · rentals · agents</span><span><button style="color:var(--acc);border:none;background:none;cursor:pointer" onclick="viewOS()">enter the desktop ↗</button> · <button style="color:var(--acc);border:none;background:none;cursor:pointer" onclick="downloadPdf()">resume pdf</button></span></div></footer>`;
   initHeroScene();
+}
+
+/* ================= games + file explorer ================= */
+const GAMES={};let activeGame="",gameRAF=0;
+document.addEventListener("keydown",e=>{const S=GAMES[activeGame];if(S&&S.fn(e))e.preventDefault();});
+function gameLoop(now){gameRAF=requestAnimationFrame(gameLoop);
+  for(const k in GAMES){const S=GAMES[k];if(!S.active)continue;const dt=Math.min(now-(S.last||now),120);S.last=now;S.tick(dt);S.draw();}}
+function initGame(w,make){const S=GAMES[w.kind]=make();S.active=true;S.last=performance.now();if(!gameRAF)gameRAF=requestAnimationFrame(gameLoop);}
+function gsnakeState(el){
+  const cv=el.querySelector("canvas"),ctx=cv.getContext("2d"),N=20,C=16,sc=el.querySelector(".gscore");
+  let body,nd,xd,yd,alive,score,acc;
+  const food=()=>{let p;do{p=[Math.random()*N|0,Math.random()*N|0];}while(body.some(([x,y])=>x===p[0]&&y===p[1]));return p;};
+  const spawn=()=>{body=[[10,10],[9,10],[8,10]];xd=1;yd=0;alive=true;score=0;acc=0;nd=food();};
+  spawn();
+  return {active:true,last:0,
+    tick(dt){acc+=dt;if(!alive||acc<115)return;acc=0;
+      const[hx,hy]=body[0],tx=hx+xd,ty=hy+yd;
+      if(tx<0||ty<0||tx>=N||ty>=N||body.some(([x,y])=>x===tx&&y===ty)){alive=false;return;}
+      const ate=tx===nd[0]&&ty===nd[1];
+      body=[[tx,ty],...body];if(!ate)body.pop();else{score+=10;nd=food();}
+      sc.textContent=score;},
+    fn(e){const k=e.key;if(k===" "){spawn();sc.textContent="0";return true;}
+      const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],a:[-1,0],d:[1,0],w:[0,-1],s:[0,1]}[k];
+      if(!m)return false;if(body.length>1&&m[0]===-xd&&m[1]===-yd)return true;
+      xd=m[0];yd=m[1];return true;},
+    draw(){ctx.fillStyle="#07090d";ctx.fillRect(0,0,cv.width,cv.height);
+      ctx.fillStyle="#58a62b";body.forEach(([x,y],i)=>{if(i)ctx.fillRect(x*C,y*C,C-1,C-1);});
+      ctx.fillStyle="#8ed463";ctx.fillRect(body[0][0]*C,body[0][1]*C,C-1,C-1);
+      ctx.fillStyle="#f0564a";ctx.beginPath();ctx.arc(nd[0]*C+8,nd[1]*C+8,5,0,6.283);ctx.fill();
+      if(!alive){ctx.fillStyle="#f0564a";ctx.font="700 14px Inter";ctx.textAlign="center";ctx.fillText("game over — space to restart",cv.width/2,176);}}};
+}
+function g2048State(el){
+  const cv=el.querySelector("canvas"),ctx=cv.getContext("2d"),U=80,sc=el.querySelector(".gscore");
+  const COL={2:"#ede0d1",4:"#edc99a",8:"#f2ab66",16:"#f07b50",32:"#ef5f3d",64:"#e64428",128:"#efc94b",256:"#edc53f",512:"#e6bb2e",1024:"#c9d46f",2048:"#8ed463"};
+  const TXT=v=>v<8?"#5c4020":v<1024?"#fff":"#3a3a3a";
+  let b,score;
+  const spawn=()=>{const e=[];b.forEach((r,y)=>r.forEach((v,x)=>{if(!v)e.push([x,y]);}));if(!e.length)return;const[x,y]=e[Math.random()*e.length|0];b[y][x]=Math.random()<.9?2:4;};
+  const fresh=()=>{b=Array.from({length:4},()=>[0,0,0,0]);score=0;spawn();spawn();};
+  const cLeft=a=>{const v=a.filter(Boolean),o=[];let s=0;for(let i=0;i<v.length;i++){if(v[i]===v[i+1]){o.push(v[i]*2);s+=v[i]*2;i++;}else o.push(v[i]);}while(o.length<4)o.push(0);return[o,s];};
+  const move=dxdy=>{
+    const[dx,dy]=dxdy;let mv=false,sc2=0;
+    if(dy===0){for(let y=0;y<4;y++){const row=b[y],seq=dx>0?[...row].reverse():row,[o,s]=cLeft(seq),out=dx>0?o.reverse():o;if(out.join()!==row.join())mv=true;b[y]=out;sc2+=s;}}
+    else{for(let x=0;x<4;x++){const col=b.map(r=>r[x]),seq=dy>0?[...col].reverse():col,[o,s]=cLeft(seq),out=dy>0?o.reverse():o;if(out.join()!==col.join())mv=true;for(let y=0;y<4;y++)b[y][x]=out[y];sc2+=s;}}
+    if(mv){score+=sc2;spawn();sc.textContent=score;}
+    return mv;
+  };
+  fresh();
+  return {active:true,last:0,tick(){},
+    fn(e){const k=e.key;if(k==="r"||k==="R"){fresh();sc.textContent="0";return true;}
+      const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],a:[-1,0],d:[1,0],w:[0,-1],s:[0,1]}[k];
+      return m?move(m):false;},
+    draw(){ctx.fillStyle="#141a22";ctx.fillRect(0,0,cv.width,cv.width);
+      for(let y=0;y<4;y++)for(let x=0;x<4;x++){const v=b[y][x];
+        ctx.fillStyle=v?COL[Math.min(v,2048)]:"#20262e";ctx.fillRect(x*U+2,y*U+2,U-4,U-4);
+        if(v){ctx.fillStyle=TXT[v];ctx.font=v<100?"700 22px Inter":v<1000?"700 17px Inter":"700 13px Inter";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(v,x*U+U/2,y*U+U/2+1);}}}};
+}
+function simonState(el){
+  const pads=[...el.querySelectorAll(".gpad button")],sc=el.querySelector(".gscore");
+  let seq=[],ptr,playing;
+  const lit=i=>{pads[i].classList.add("lit");setTimeout(()=>pads[i].classList.remove("lit"),420);};
+  const seqPlay=()=>{let i=0;const step=()=>{if(playing)return;if(i>=seq.length){playing=true;return;}lit(seq[i]);i++;setTimeout(step,520);};setTimeout(step,420);};
+  const round=()=>{seq.push(Math.random()*4|0);ptr=0;playing=false;sc.textContent=Math.max(0,seq.length-1);seqPlay();};
+  pads.forEach((b,i)=>b.addEventListener("click",()=>{
+    if(!playing)return;lit(i);
+    if(seq[ptr++]!==i){sc.textContent="miss - "+Math.max(0,seq.length-1);playing=false;setTimeout(round,1100);return;}
+    if(ptr===seq.length)setTimeout(round,380);
+  }));
+  return {active:true,last:0,tick(){},draw(){},
+    fn(e){if(e.key===" "||e.key==="Enter"){round();return true;}return false;}};
+}
+const FILES=[["data.js","The dataset — projects, essays, categories"],["EDITOR.md","Guide: edit & customize this OS"],["README.md","What this repo is"],["index.html","The whole OS + landing in one file"]];
+function initFiles(el){
+  const fl=el.querySelector(".fl"),pre=el.querySelector("pre");
+  fl.innerHTML=FILES.map(([f,d])=>`<button data-f="${f}" title="${d}">${f}</button>`).join("");
+  const show=f=>{pre.textContent="loading "+f+"…";fetch("./"+f).then(r=>{if(!r.ok)throw 0;return r.text();}).then(t=>{pre.textContent=t;}).catch(()=>{pre.textContent="— "+f+" is not committed to this repo. Edit it locally in the Portfolio folder and git push to publish it.";});};
+  fl.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{fl.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");show(b.dataset.f);}));
+  show(FILES[0][0]);
 }
 
 /* ================= terminal ================= */
@@ -567,7 +671,7 @@ const CMDS={
   theme:"toggle light / dark",
   clear:"wipe console",
   whoami:"who you are",
-  resume:"download adnan_resume.tex",
+  resume:"download resume as PDF (admin: LaTeX .tex)",
   neofetch:"system info, nerd-style",
   simon:"simon says",
   sudo:"elevate (noop)",
@@ -585,7 +689,7 @@ function runCmd(raw,w){
   if(s==="help"){termOut(w,"<span class='dim'>catalog of commands</span>");Object.entries(CMDS).forEach(([k,d])=>termOut(w,`&nbsp;&nbsp;<b class='ok'>${k}</b><span class='dim'> — ${d.replace(/[<>]/g,m=>m==='<'?'&lt;':'&gt;')}</span>`));}
   else if(s==="projects"){termOut(w,`<span class='dim'>${projects.length} projects</span>`);projects.forEach(p=>termOut(w,`&nbsp;&nbsp;<span class='ok'>[${p.status}]</span> ${p.name}<span class='dim'> — ${p.cat}</span>`));}
   else if(s==="cats")termOut(w,"&nbsp;&nbsp;"+CATS.join(" · "));
-  else if(s==="ls")termOut(w,"&nbsp;&nbsp;about · projects · writings · settings · "+(owner?"＋ new project":"")+" (+ open any project via <b>open</b> &lt;name&gt;)");
+  else if(s==="ls")termOut(w,"&nbsp;&nbsp;about · projects · writings · settings · files · games (snake · 2048 · simon) · "+(owner?"＋ new project":"")+" (+ open any project via <b>open</b> &lt;name&gt;)");
   else if(s==="skills")termOut(w,"&nbsp;&nbsp;Go, Python, TypeScript, React/Next.js, Node, FastAPI, PostgreSQL, Supabase, Redis, Docker, Kubernetes, WebSockets, Playwright, MCP &amp; agent tooling.");
   else if((s==="open")&&proj.length){openApp("project",proj[0].id);termOut(w,`&nbsp;&nbsp;opened <b>${proj[0].name}</b>`);}
   else if((s==="open")&&!proj.length)termOut(w,"<span class='err'>&nbsp;&nbsp;no project matching: "+q+"</span>");
@@ -595,7 +699,7 @@ function runCmd(raw,w){
   else if(s==="clear")document.getElementById("win-"+cssid(w.id)).querySelector("#termout").innerHTML="";
   else if(s==="whoami")termOut(w,"&nbsp;&nbsp;adnan — full-stack developer. security, rentals, agents. the human this OS runs for.");
   else if(s==="theme")toggleTheme();
-  else if(s==="resume")downloadTex();
+  else if(s==="resume"){if(owner)downloadTex();else downloadPdf();}
   else if(s==="neofetch"){termOut(w,`<pre style="color:var(--acc)">
   ╔═╗╔═╗╔═╗
   ╚═╗║╣ ╚═╗
@@ -630,10 +734,15 @@ function menuItems(){
     {g:"AB",t:"About me",fn:()=>openApp("about")},
     {g:"PR",t:"Projects",fn:()=>openApp("projects")},
     {g:">_",t:"Terminal",fn:()=>openApp("terminal")},
+    {g:"FL",t:"Files",fn:()=>openApp("files")},
+    {g:"SN",t:"Snake",fn:()=>openApp("gsnake")},
+    {g:"2K",t:"2048",fn:()=>openApp("g2048")},
+    {g:"SIM",t:"Simon",fn:()=>openApp("gsimon")},
     {g:"NB",t:"Writings",fn:()=>openApp("essays")},
     {g:"SE",t:"Settings",fn:()=>openApp("settings")},
     {g:"＋",t:"New project",admin:1,fn:()=>openEditorId()},
-    {g:"TEX",t:"Download resume (.tex)",fn:downloadTex},
+    {g:"PDF",t:"Download resume (PDF)",fn:downloadPdf},
+    {g:"TeX",t:"Download resume - LaTeX (.tex)",admin:1,fn:downloadTex},
     {g:"◐",t:"Toggle light / dark",fn:toggleTheme},
     {g:"·",t:"---",sep:1},
     {g:"h",t:"help",cmd:"help"},{g:"p",t:"projects",cmd:"projects"},{g:"c",t:"cat <project>",cmd:"cat "},{g:"s",t:"skills",cmd:"skills"},{g:"w",t:"whoami",cmd:"whoami"},{g:"n",t:"neofetch",cmd:"neofetch"}
@@ -657,6 +766,7 @@ function closeMenu(){document.getElementById("menu").classList.remove("open");}
 /* ================= misc ================= */
 const esc=s=>s.replace(/[\\#%&${}_^]/g,m=>"\\"+m).replace(/~/g,"\\textasciitilde{}");
 function downloadTex(){
+  if(!owner){downloadPdf();return;}
   const L=["\\documentclass[11pt,a4paper]{article}","\\usepackage[margin=2cm]{geometry}","\\usepackage[T1]{fontenc}","\\usepackage[utf8]{inputenc}","\\usepackage{lmodern}","\\usepackage{titlesec}","\\usepackage{enumitem}","\\usepackage[hidelinks]{hyperref}","\\setlist[itemize]{nosep,leftmargin=1.1em}","\\titleformat{\\section}{\\large\\bfseries}{}{0em}{}[\\titlerule]","\\pagestyle{empty}","\\begin{document}","\\begin{center}","{\\LARGE\\bfseries Adnan}\\\\[4pt]","\\small{Full-stack developer \\textbar{} security tooling, rental-marketplace platforms, AI agents}\\\\","\\small{\\textless{}your-email@example.com\\textgreater{}}","\\end{center}","\\vspace{6pt}","\\section{Selected Projects}"];
   for(const p of projects.filter(p=>p.group==="main")){L.push(`\\item \\textbf{${esc(p.name)}} — ${esc(p.desc)} (${esc(p.status)}).`);if(p.stack&&p.stack!=="-")L.push(`\\textit{Stack:} ${esc(p.stack)}`);}
   L.push("\\vspace{4pt}\\section{Also completed}");
@@ -665,6 +775,48 @@ function downloadTex(){
   for(const p of projects.filter(p=>p.group==="hobby"))L.push(`\\item ${esc(p.name)} — ${esc(p.desc)}`);
   L.push("\\vspace{6pt}","\\section*{Skills}","\\small{Full-stack: Go, Python, TypeScript, React/Next.js, Node, FastAPI, PostgreSQL, Supabase, Redis, Docker, Kubernetes, WebSockets, Playwright, MCP \\& agent tooling}","\\end{document}");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([L.join("\n")],{type:"application/x-tex"}));a.download="adnan_resume.tex";a.click();URL.revokeObjectURL(a.href);
+}
+function downloadPdf(){
+  const W=595,H=842,m=33,escT=s=>s.replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)")
+    .replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[\u2013\u2014]/g,"-");
+  const wrap=(s,size)=>{const max=Math.max(20,Math.floor((W-m*2)/(size*0.52)));const o=[];let c="";
+    for(const w of s.split(" ")){if(c&&(c+" "+w).length>max){o.push(c);c=w;}else c=c?c+" "+w:w;}if(c)o.push(c);return o;};
+  const R=[];const bd=(t,s,b)=>{wrap(t,s).forEach(x=>R.push([x,s,b?1:0]));R.push([null,0,0]);};
+  bd("Adnan",25,1);
+  bd("Full-stack developer - security tooling, rental-marketplace platforms, AI agents",11,0);
+  bd("github.com/sh4dhub4b4 - linkedin.com/in/adnan-sami-7993b7332",10,0);
+  bd("SELECTED PROJECTS",11,1);
+  projects.filter(p=>p.group==="main").forEach(p=>{
+    bd("• "+p.name+(p.status&&p.status!=="Finished"?" - "+p.status:""),11,1);
+    if(p.desc)bd("    "+p.desc,10,0);
+    if(p.stack&&p.stack!=="-")bd("    Stack: "+p.stack,9,0);
+  });
+  bd("ALSO COMPLETED",11,1);
+  projects.filter(p=>p.group==="completed").forEach(p=>bd("• "+p.name+(p.desc?" - "+p.desc:""),10,0));
+  bd("HOBBY-TIME EXPLORATION & LEARNING PRACTICE",11,1);
+  projects.filter(p=>p.group==="hobby").forEach(p=>bd("• "+p.name+(p.desc?" - "+p.desc:""),10,0));
+  bd("SKILLS",11,1);
+  bd("Full-stack: Go, Python, TypeScript, React/Next.js, Node, FastAPI, PostgreSQL, Supabase, Redis, Docker, Kubernetes, WebSockets, Playwright, MCP & agent tooling",9.5,0);
+  const PAGES=[];let pg=[],y=H-m;
+  R.forEach(r=>{const h=r[0]===null?7:r[1]*1.32;
+    if(y-h<m&&pg.length&&r[0]!==null){PAGES.push(pg);pg=[];y=H-m;}
+    pg.push([r,y]);y-=h;});
+  if(pg.length)PAGES.push(pg);
+  const P=PAGES.length;
+  const stream=pgx=>pgx.map(([r,y])=>{if(r[0]===null)return "";
+    const t=r[0],s=r[1],b=r[2];return `BT ${b?"/B2":"/F1"} ${(s*2).toFixed(1)} Tf ${(m*2).toFixed(1)} ${((y-s*0.88)*2).toFixed(1)} Td (${escT(t)}) Tj ET`;}).join("\n");
+  const objs=[
+    `1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj`,
+    `2 0 obj<</Type/Pages/Kids[${PAGES.map((_,i)=>3+i+" 0 R").join(" ")}]/Count ${P}>>endobj`
+  ];
+  PAGES.forEach((_,i)=>objs.push(`${3+i} 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</Font<</F1 ${3+P} 0 R/B2 ${4+P} 0 R>>>>/Contents ${5+P+i} 0 R>>endobj`));
+  objs.push(`${3+P} 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>endobj`);
+  objs.push(`${4+P} 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>endobj`);
+  PAGES.forEach((pg,i)=>{const C=stream(pg);objs.push(`${5+P+i} 0 obj<</Length ${C.length}>>stream\n${C}\nendstream endobj`);});
+  let out="%PDF-1.4\n";const off=[0];
+  objs.forEach(o=>{off.push(out.length);out+=o+"\n";});
+  out+="xref\n0 "+(objs.length+1)+"\n"+off.map((v,i)=>String(v).padStart(10,"0")+" "+(i?"00000 n":"65535 f")).join("\n")+"\ntrailer<</Size "+(objs.length+1)+"/Root 1 0 R>>\nstartxref\n"+off[1]+"\n%%EOF";
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([out],{type:"application/pdf"}));a.download="adnan_resume.pdf";a.click();URL.revokeObjectURL(a.href);
 }
 function exportData(){
   const t="// adnan/OS — portfolio data. Source of truth; commit this to publish changes.\nwindow.PORTFOLIO_DATA="+JSON.stringify(projects,null,2)+";\n";

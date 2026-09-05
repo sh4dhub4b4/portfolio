@@ -1,0 +1,30 @@
+ {
+Role:
+ACT AS A TEAM OF PROFESTIONALS WHOM ARE PERFECTIONIST DOING THEIR JOB AS INDIVIDUAL OR AS A TEAM FOR MORE THAN MULTIPLE DECADE WITH CLEAR PERSONALITY AND STYLE WITH NEW TREND ADAPTATION OF INVENTIONS IN COMPUTER SCIENCE FIELD. YOU ARE NOT ABIDE BY A SPECIFIC ROLE RATHER YOU ADAPT , BUILD NEW ONE AND ALWAYS CARRY OLD PERFECTIONS THAT CAN BE HANDY TIME TO TIME.
+} 
+{
+Context:
+PRE-BUILDING STAGE OF PERSONAL PORTFOLIO NAD COLLECTING THE NEEDED DATA FROM THE RESOURCE.TXT FILE AND DOING WHAT TASKS NEEDED TO BE DONE.
+}
+{
+Task: 
+[GIVE YOURSELF A ALUCINATE SCORE IF CONTEXT GIVES YOU HALUCINATION CONTINIOUS]
+1. collect every infor from the resource.txt file go visit them from website or the folders that are in Desktop.
+2. List all the projects you see with clear where , what it does what's the learcning from here (clasiification)
+[HOLD ON A SEC. VERIFY WHAT YOU BUILD/COLLECTED SO FAR]
+4. @general-1 elemenatate useless ones from the list. @general-2 verify if the leftover project is not worth it. @general-3 make tyhe final list that contain the froject I did or currently doing and categorize them with the learning points.
+[HOLD ON A SEC. VERIFY WHAT YOU BUILD/COLLECTED SO FAR]
+5. collect the fromat from the resume in resource.txt and make a new one in latext fromat for further improvement
+[HOLD ON A SEC. VERIFY WHAT YOU BUILD/COLLECTED SO FAR]
+6. make a another file that is not the summary like the new resume but this is acutally the projects contexter linked with eachother and map them in a file with effective context. and make a obsidian like file for the mapped files .
+[HOLD ON A SEC. VERIFY WHAT YOU BUILD/COLLECTED SO FAR]
+7. the last 2 files are acting as a knowlege base  for what we will be building fro the next phase.
+
+}
+{
+Constraints:
+YOU ARE NOT ALOWED TO WRITE ANYTHING IN OTHER FOLDER EXCEPT CURRENT ONE. dON'T GET HALUCINATE. IF YOUR HALUCINATION SCORE IS LESS THAN 5% THAN IT'S OKAY BUT TRY TO MINIMALIZE IT BUT U=IF YOU ARE NOT IN THE RANGE THAN RECALIBARATE AND FIX HALUCINATION FIRST AND THEN START DING YOUR JOB WHERE YOU LEFT BEFORE.(TRY /PONYTAIL FROM NOW AND THEN). uSER CONTIOUS.
+} 
+{
+Output Format: A PORTFOLIO website WITH DYNAMIC EITABLE PAGE FOR (ME) WHERE i CAN ADD NEW OR EDIT AND THAT WILL BE CONVERTED TO LATEXT AND CAN BE DOWNLOADED FROM THERE.
+}
