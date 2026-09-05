@@ -216,6 +216,13 @@ body.view-os #site{display:none}
 #site::before{width:520px;height:520px;background:radial-gradient(circle,#58a62b 0%,transparent 62%);top:-150px;right:-150px;opacity:.22;animation:blobdrift 18s ease-in-out infinite}
 #site::after{width:480px;height:480px;background:radial-gradient(circle,#8ed463 0%,transparent 62%);bottom:-140px;left:-140px;opacity:.18;animation:blobdrift 24s ease-in-out infinite reverse}
 @keyframes blobdrift{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-30px,26px,0) scale(1.1)}}
+/* drifting cloud + isometric dev-at-desk (joshwcomeau-favored background scene) */
+.cloud{position:fixed;top:15vh;left:0;width:58vw;height:8vh;border-radius:50%;background:radial-gradient(closest-side,rgba(240,246,232,.85),transparent 100%);filter:blur(9px);pointer-events:none;z-index:0;display:none;opacity:.38;animation:cloudslide 52s linear infinite}
+.view-site .cloud{display:block}
+.cloud.c2{width:36vw;height:6vh;top:27vh;opacity:.22;animation-duration:76s;animation-delay:-30s}
+@keyframes cloudslide{from{transform:translate3d(-65vw,0,0)}to{transform:translate3d(145vw,0,0)}}
+.heroScene{position:absolute;right:0;bottom:0;z-index:-1;width:min(340px,31vw);height:auto;pointer-events:none;opacity:.94}
+@media(prefers-reduced-motion:reduce){.cloud{animation:none}.heroScene{opacity:.6}}
 .nav,.hero,.wrap,#foot{position:relative;z-index:1}
 .grad{background:linear-gradient(93deg,#58a62b 0%,#8ed463 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .nav .logo span.grad{color:transparent}
@@ -241,12 +248,13 @@ body.view-os #site{display:none}
 [data-theme="dark"] #site .crow:hover .nme{color:#fff}
 #site .craft div{background:var(--pj-card);backdrop-filter:blur(6px);border:1px solid var(--pj-line);border-radius:14px}
 #site #foot{color:var(--wmut)}
-@media(max-width:900px){.hero{grid-template-columns:1fr;gap:36px;padding-top:64px}.face{order:-1}.face svg{width:140px;height:140px}}
+@media(max-width:900px){.hero{grid-template-columns:1fr;gap:36px;padding-top:64px}.face{order:-1}.face svg{width:140px;height:140px}.heroScene{display:none}}
 </style>
 </head>
 <body class="view-site">
 <div id="boot"><div class="logo">adnan<span>/</span>OS</div><div style="font-size:.6rem;font-weight:700;letter-spacing:.5em;text-transform:uppercase;color:var(--wmut)">linux mint edition</div><div class="bar"><i id="bootbar"></i></div></div>
 <div id="wall" class="wp1"></div>
+<div class="cloud c1" aria-hidden="true"></div><div class="cloud c2" aria-hidden="true"></div>
 <div id="site"></div>
 <div id="icons"></div>
 <div id="menu">
@@ -261,7 +269,6 @@ body.view-os #site{display:none}
     <button onclick="openApp('projects')" title="Projects"><span class="t" style="background:hsl(150 80% 55%)">PR</span></button>
     <button onclick="openApp('about')" title="About"><span class="t" style="background:hsl(215 80% 55%)">AB</span></button>
     <button onclick="openApp('essays')" title="Writings"><span class="t" style="background:hsl(265 80% 55%)">NB</span></button>
-    <button onclick="openApp('kb')" title="Knowledge base"><span class="t" style="background:hsl(95 80% 55%)">KB</span></button>
     <button onclick="openApp('settings')" title="Settings"><span class="t" style="background:hsl(315 80% 55%)">SE</span></button>
   </div>
   <div class="wins" id="taskwins"></div>
@@ -301,9 +308,8 @@ if(owner){document.body.classList.add("owner");document.title="adnan/OS — desk
 /* ================= window manager ================= */
 let zTop=10,wins=[];
 function openApp(kind,opt){
-  const map={about:"About",projects:"Projects",terminal:"Terminal",settings:"Settings",editor:"New project",kb:"Knowledge base",essays:"Writings"};
+  const map={about:"About",projects:"Projects",terminal:"Terminal",settings:"Settings",editor:"New project",essays:"Writings"};
   if(kind==="project"){const p=projects.find(x=>x.id===opt);openWin("project:"+p.id,p.name);return;}
-  if(kind==="kb"){openWin("kb","Knowledge base");return;}
   if(kind==="essays"){openWin("essays","Writings");return;}
   openWin(kind,map[kind]);
 }
@@ -407,8 +413,6 @@ function bodyFor(w){
     <div class="field"><label>Accent color</label><div class="accrow">${ACCENTS.map(([c,n])=>`<button data-c="${c}" style="background:${c}" title="${n}" onclick="setAcc('${c}')"></button>`).join("")}</div></div>
     <div class="spacer"></div><div class="kick">Data</div>
     <div class="toolbar admin"><button class="btn" onclick="if(confirm('Restore original 19?')){localStorage.removeItem('adnanos_v1');location.reload();}">↺ Reset to original 19</button></div>`;
-  if(w.kind==="kb")return `<div class="k">Knowledge base</div>`+KBS.map(([f,d],i)=>`<div class="proj"><span class="dot" style="background:hsl(${HUE[i%8]} 80% 55%)"></span><span class="nme">${f}</span><span class="dsc">${d}</span></div>`).join("")+
-    `<p class="lead" style="margin-top:10px">Open the files from the same folder as index.html (the portfolio folder).</p>`;
   if(w.kind==="editor")return `
     <div class="k" id="edTitle">New project</div><input type="hidden" id="f_id">
     <div class="field"><label>Name *</label><input id="f_name"></div>
@@ -466,11 +470,10 @@ function renderIcons(){
     about:IC(`<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/><path d="M4 20c1.5-3.8 4.5-5.4 8-5.4s6.5 1.6 8 5.4"/>`),
     projects:IC(`<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>`),
     essays:IC(`<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>`),
-    kb:IC(`<path d="M2 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/>`),
     site:IC(`<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.7 4 5.8 4 9s-1.3 6.3-4 9c-2.7-2.7-4-5.8-4-9s1.3-6.3 4-9z"/>`),
     editor:IC(`<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>`)
   };
-  const apps=[["terminal","Terminal",glyph.terminal,20],["settings","Settings",glyph.settings,315],["about","About me",glyph.about,215],["projects","Projects",glyph.projects,150],["essays","Writings",glyph.essays,265],["kb","Knowledge base",glyph.kb,95],["site","Website",glyph.site,225]];
+  const apps=[["terminal","Terminal",glyph.terminal,20],["settings","Settings",glyph.settings,315],["about","About me",glyph.about,215],["projects","Projects",glyph.projects,150],["essays","Writings",glyph.essays,265],["site","Website",glyph.site,225]];
   const quick=projects.filter(p=>p.group==="main").slice(0,3).map(p=>["project:"+p.id,p.name,p.name.slice(0,2).toUpperCase(),catHue(p.cat)]);
   document.getElementById("icons").innerHTML=[...apps,...(owner?[["editor","New project",glyph.editor,320]]:[]),...quick].map(([k,t,g,h,c])=>`
     <div class="icon ${c||""}" data-k="${k}" ondblclick="dbl('${k}')" onclick="sel(this)">
@@ -527,6 +530,7 @@ function renderLand(){
           <path d="M42 89 Q56 99 70 89" stroke="rgba(14,18,32,.85)" stroke-width="4.5" fill="none" stroke-linecap="round"/>
         </svg>
       </div>
+      <canvas class="heroScene" id="hsc" width="360" height="460" aria-hidden="true"></canvas>
     </section>
     <main class="wrap">
       <section class="sec" id="sec-projects">
@@ -546,6 +550,7 @@ function renderLand(){
       </section>
     </main>
     <footer id="foot"><div class="in"><span>adnan — security · rentals · agents</span><span><button style="color:var(--acc);border:none;background:none;cursor:pointer" onclick="viewOS()">enter the desktop ↗</button> · <button style="color:var(--acc);border:none;background:none;cursor:pointer" onclick="downloadTex()">resume .tex</button></span></div></footer>`;
+  initHeroScene();
 }
 
 /* ================= terminal ================= */
@@ -580,7 +585,7 @@ function runCmd(raw,w){
   if(s==="help"){termOut(w,"<span class='dim'>catalog of commands</span>");Object.entries(CMDS).forEach(([k,d])=>termOut(w,`&nbsp;&nbsp;<b class='ok'>${k}</b><span class='dim'> — ${d.replace(/[<>]/g,m=>m==='<'?'&lt;':'&gt;')}</span>`));}
   else if(s==="projects"){termOut(w,`<span class='dim'>${projects.length} projects</span>`);projects.forEach(p=>termOut(w,`&nbsp;&nbsp;<span class='ok'>[${p.status}]</span> ${p.name}<span class='dim'> — ${p.cat}</span>`));}
   else if(s==="cats")termOut(w,"&nbsp;&nbsp;"+CATS.join(" · "));
-  else if(s==="ls")termOut(w,"&nbsp;&nbsp;about · projects · writings · settings · kb · "+(owner?"＋ new project":"")+" (+ open any project via <b>open</b> &lt;name&gt;)");
+  else if(s==="ls")termOut(w,"&nbsp;&nbsp;about · projects · writings · settings · "+(owner?"＋ new project":"")+" (+ open any project via <b>open</b> &lt;name&gt;)");
   else if(s==="skills")termOut(w,"&nbsp;&nbsp;Go, Python, TypeScript, React/Next.js, Node, FastAPI, PostgreSQL, Supabase, Redis, Docker, Kubernetes, WebSockets, Playwright, MCP &amp; agent tooling.");
   else if((s==="open")&&proj.length){openApp("project",proj[0].id);termOut(w,`&nbsp;&nbsp;opened <b>${proj[0].name}</b>`);}
   else if((s==="open")&&!proj.length)termOut(w,"<span class='err'>&nbsp;&nbsp;no project matching: "+q+"</span>");
@@ -627,7 +632,6 @@ function menuItems(){
     {g:">_",t:"Terminal",fn:()=>openApp("terminal")},
     {g:"NB",t:"Writings",fn:()=>openApp("essays")},
     {g:"SE",t:"Settings",fn:()=>openApp("settings")},
-    {g:"KB",t:"Knowledge base",fn:()=>openApp("kb")},
     {g:"＋",t:"New project",admin:1,fn:()=>openEditorId()},
     {g:"TEX",t:"Download resume (.tex)",fn:downloadTex},
     {g:"◐",t:"Toggle light / dark",fn:toggleTheme},
@@ -737,7 +741,68 @@ document.addEventListener("contextmenu",e=>{
     m.style.left=Math.min(e.clientX,innerWidth-200)+"px";m.style.top=Math.min(e.clientY,innerHeight-190)+"px";m.classList.add("open");}
 });
 function closeCtx(){document.getElementById("ctx").classList.remove("open");}
-const KBS=[["final_projects_list.md","The vetted 19-project list"],["projects_context_map.md","Threads: security, rental, AI-agents"],["obsidian_vault.md","Obsidian graph of everything"],["collected_projects.md","Raw inventory + cuts and why"]];
+
+/* hero 3D scene — isometric dev at a floating desk, hand-rolled orthographic projection */
+let heroRAF=0;
+function initHeroScene(){
+  const c=document.getElementById("hsc");if(!c)return;
+  cancelAnimationFrame(heroRAF);
+  const g=c.getContext("2d"),dpr=Math.min(devicePixelRatio||1,2),LW=360,LH=460;
+  c.width=LW*dpr;c.height=LH*dpr;
+  let t0=performance.now();
+  const tick=()=>{heroRAF=requestAnimationFrame(tick);
+    if(document.body.classList.contains("view-os")||!c.offsetParent)return;
+    drawScene(g,LW,LH,dpr,(performance.now()-t0)/1000);};
+  heroRAF=requestAnimationFrame(tick);
+}
+function drawScene(g,W,H,dpr,t){
+  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  const bob=Math.sin(t*1.1)*2,flick=Math.floor(t/2.6)%2,O=[W/2+8,H*0.56];
+  const P=(x,y,z)=>[O[0]+(x-z)*0.866,O[1]+(x+z)*0.5-(y+bob)];
+  const poly=(p,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)g.lineTo(p[i][0],p[i][1]);g.closePath();g.fill();};
+  const box=(x,y,z,w,h,d,T,L,R)=>{
+    poly([P(x,y,z),P(x,y+h,z),P(x+w,y+h,z),P(x+w,y,z)],L);
+    poly([P(x+w,y,z),P(x+w,y+h,z),P(x+w,y+h,z+d),P(x+w,y,z+d)],R);
+    poly([P(x,y+h,z),P(x+w,y+h,z),P(x+w,y+h,z+d),P(x,y+h,z+d)],T);
+  };
+  const padC=P(0,0,-26);
+  const pg=g.createRadialGradient(padC[0],padC[1],20,padC[0],padC[1],150);
+  pg.addColorStop(0,"rgba(88,166,43,.16)");pg.addColorStop(1,"rgba(88,166,43,.04)");
+  g.fillStyle=pg;g.beginPath();g.ellipse(padC[0],padC[1],150,58,0,0,6.283);g.fill();
+  g.strokeStyle="rgba(142,212,99,.30)";g.lineWidth=2;g.beginPath();g.ellipse(padC[0],padC[1],150,58,0,0,6.283);g.stroke();
+  box(-20,0,-72,44,12,40,"#6a7c55","#54643f","#3c4829");
+  box(-16,20,-62,14,7,36,"#46577f","#3a4969","#27334c");
+  box(2,20,-62,14,7,36,"#46577f","#3a4969","#27334c");
+  box(-13,0,-42,11,20,12,"#3a4969","#2c3a55","#1d2740");
+  box(9,0,-42,11,20,12,"#3a4969","#2c3a55","#1d2740");
+  box(-15,0,-38,13,5,12,"#222b3d","#18202e","#101521");
+  box(7,0,-38,13,5,12,"#222b3d","#18202e","#101521");
+  box(-19,20,-70,42,42,34,"#5d8a30","#426523","#2c4416");
+  box(-4,60,-56,10,12,10,"#e3a878","#d39a6e","#b07e55");
+  const hd=P(0,82,-51);g.fillStyle="#3f2f20";g.beginPath();g.arc(hd[0],hd[1],15,0,6.283);g.fill();
+  g.fillStyle="rgba(255,255,255,.08)";g.beginPath();g.arc(hd[0]-5,hd[1]-5,6,0,6.283);g.fill();
+  g.strokeStyle="#2c3a55";g.lineWidth=5;g.beginPath();g.arc(hd[0],hd[1]-2,15.5,2.1,4.15);g.stroke();
+  box(-30,52,-60,12,26,12,"#5d8a30","#426523","#2c4416");
+  box(7,52,-60,12,26,12,"#5d8a30","#426523","#2c4416");
+  for(const[dx,dz]of[[-48,-22],[40,-22],[-48,18],[40,18]])box(dx,0,dz,8,32,8,"#4d6730","#3c5126","#263318");
+  box(-52,32,-28,104,12,56,"#58763a","#3f5628","#2b3b1c");
+  box(-26,44,-18,46,5,32,"#39424d","#2a3038","#1c2128");
+  const s0=P(-22,49,-9),s1=P(18,49,-9),s2=P(18,76,-24),s3=P(-22,76,-24);
+  const gl=P(-2,82,-22),gg=g.createRadialGradient(gl[0],gl[1],4,gl[0],gl[1],74);
+  gg.addColorStop(0,"rgba(142,212,99,.22)");gg.addColorStop(1,"rgba(142,212,99,0)");
+  g.fillStyle=gg;g.fillRect(gl[0]-74,gl[1]-74,148,148);
+  g.fillStyle="#0e1614";g.strokeStyle="#39424d";g.lineWidth=1.5;
+  g.beginPath();g.moveTo(s0[0],s0[1]);g.lineTo(s1[0],s1[1]);g.lineTo(s2[0],s2[1]);g.lineTo(s3[0],s3[1]);g.closePath();g.fill();g.stroke();
+  const L=(a,b,u)=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u],tv=[(s3[0]-s0[0])*.07,(s3[1]-s0[1])*.07];
+  const row=(u,len,on)=>{const a=L(s3,s0,u),b=L(s2,s1,u),c=L(a,b,.14),d=L(a,b,.14+len);
+    poly([c,d,[d[0]+tv[0],d[1]+tv[1]],[c[0]+tv[0],c[1]+tv[1]]],on?"#8fe06a":"#4a7a27");};
+  row(.30,.5,flick===0);row(.52,.72,flick===1);row(.74,.4,flick===0);
+  box(24,44,-20,10,9,10,"#efeadd","#d9d2c0","#b3a992");
+  box(-34,60,-46,12,9,40,"#5d8a30","#4a7a27","#35591c");
+  box(11,60,-46,12,9,40,"#5d8a30","#4a7a27","#35591c");
+  box(-32,68,-8,13,7,9,"#e3a878","#d39a6e","#b07e55");
+  box(12,68,-8,13,7,9,"#e3a878","#d39a6e","#b07e55");
+}
 
 /* cursor-follow face — adhamdannaway-style: the face leans toward your cursor */
 const fc={x:0,y:0,tx:0,ty:0};
