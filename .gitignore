@@ -4,3 +4,10 @@ onlinegdb_all_projects_2026-09-05_15_22_29/
 *.pdf
 resource.txt
 _resume_extract.txt
+
+# local planning docs + master resume
+*.md
+!README.md
+!EDITOR.md
+adnan_resume.tex
+INSTRUCTION.txt
