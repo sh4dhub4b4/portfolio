@@ -1,96 +1,756 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css">
-    <title>Portfolio</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>adnan/OS — desktop portfolio</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* adnan/OS v2 — daedalOS-inspired shell, rebuilt: working terminal, real theming, start-menu search, no 3D gimmick.
+   Design DNA: rock-solid window chrome (dustinbrett) · editorial about (patrickdavid/adhamdannaway)
+   · text-first minimalism (brittanychiang/robbowen) · status-first projects (seanhalpin) · terminal-catalog (edwardhinrichsen). */
+:root{--mono:'JetBrains Mono',monospace;--sans:Inter,system-ui,sans-serif;--radius:12px;--radios:8px}
+html[data-theme="dark"]{
+  --bg:#0d0f12;--wbg:#141924;--wbg2:#0e1220;--wfg:#e6ebf5;--wmut:#8b95a7;
+  --wline:#293247;--whdr:#1b2231;--acc:#88c142;--acc2:#9fd763;--hdr:rgba(13,17,25,.78);--wacr:rgba(18,22,33,.82);--panel:rgba(24,28,22,.82);
+  --wall0:linear-gradient(155deg,#1d2c4e 0%,#0f1420 55%,#181128 100%);
+  --wall1:linear-gradient(155deg,#3a1c46 0%,#101018 60%,#0c1c33 100%);
+  --wall2:linear-gradient(155deg,#0f3b2e 0%,#0d1117 60%,#1a1f3a 100%);
+  --wall3:linear-gradient(165deg,#5db235 0%,#1c3a15 55%,#102010 100%);
+  --wall4:radial-gradient(900px 700px at 85% 5%,rgba(148,216,96,.32),transparent 55%),radial-gradient(640px 520px at 8% 92%,rgba(86,150,54,.26),transparent 60%),linear-gradient(160deg,#2c5a18 0%,#13301a 55%,#0c1c12 100%);
+  --wall5:linear-gradient(160deg,#8ecf63 0%,#3c6b24 45%,#1a3318 100%);
+  --ok:#4ade80;--warn:#fbbf24;--run:#38bdf8;--term:#07090d;
+  --pj-card:rgba(23,29,45,.72);--pj-line:rgba(76,143,42,.22);
+}
+html[data-theme="light"]{
+  --bg:#ffffff;--wbg:#ffffff;--wbg2:#f2f5fb;--wfg:#0a0c10;--wmut:#4a5265;
+  --wline:#dbe1ec;--whdr:#eef1f8;--acc:#4c7a12;--acc2:#6fae3d;--hdr:rgba(247,250,245,.8);--wacr:rgba(255,255,255,.74);--panel:rgba(246,250,243,.92);
+  --wall0:linear-gradient(155deg,#dbe7ff 0%,#eef1f7 55%,#efe8ff 100%);
+  --wall1:linear-gradient(155deg,#f5e3ff 0%,#eef1f7 60%,#e3efff 100%);
+  --wall2:linear-gradient(155deg,#d9f3e8 0%,#eef1f7 60%,#e5e7ff 100%);
+  --wall3:linear-gradient(165deg,#e6f7dc 0%,#f0f8ea 55%,#e2f0d5 100%);
+  --wall4:radial-gradient(900px 700px at 85% 5%,rgba(150,220,100,.26),transparent 55%),radial-gradient(640px 520px at 8% 92%,rgba(120,190,90,.18),transparent 60%),linear-gradient(160deg,#f1f9e8 0%,#f8fbf4 55%,#edf5e3 100%);
+  --wall5:linear-gradient(160deg,#f2f9e8 0%,#faf7ec 55%,#f3eede 100%);
+  --ok:#15803d;--warn:#b45309;--run:#0369a1;--term:#f6f8fc;
+  --pj-card:rgba(255,255,255,.86);--pj-line:rgba(76,143,42,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0;user-select:none}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--sans);color:var(--wfg);background:var(--bg)}
+button{font-family:inherit;cursor:pointer;color:inherit;background:none}
+input,select,textarea{font:inherit}
+a{color:var(--acc)}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:var(--wline);border-radius:4px}::-webkit-scrollbar-track{background:transparent}
+
+/* boot */
+#boot{position:fixed;inset:0;background:radial-gradient(circle at 30% 30%,var(--whdr),var(--bg) 70%);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .4s}
+#boot.hide{opacity:0;pointer-events:none}
+#boot .logo{font-size:2.3rem;font-weight:900;letter-spacing:-.03em}
+#boot .logo span{color:var(--acc)}
+#boot .bar{width:220px;height:4px;background:var(--wline);border-radius:2px;overflow:hidden}
+#boot .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .35s ease}
+
+/* desktop */
+#wall{position:fixed;inset:0}
+#wall.wp1{background:var(--wall0)}#wall.wp2{background:var(--wall1)}#wall.wp3{background:var(--wall2)}#wall.wp4{background:var(--wall3)}#wall.wp5{background:var(--wall4)}#wall.wp6{background:var(--wall5)}
+#icons{position:fixed;top:12px;left:12px;display:flex;flex-direction:column;flex-wrap:wrap;gap:4px;max-height:calc(100% - 84px);align-content:flex-start;z-index:1}
+.icon{width:86px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:5px;border:1px solid transparent;border-radius:6px;cursor:default}
+.icon:hover{background:rgba(128,150,200,.1)}
+.icon.sel{background:rgba(136,193,66,.16);border-color:rgba(136,193,66,.5)}
+.icon .tile{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.76rem;font-weight:800;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.28)}
+[data-theme="light"] .icon .tile{box-shadow:0 5px 12px rgba(30,50,90,.14)}
+[data-theme="light"] .nav{background:rgba(255,255,255,.9)}
+.icon small{font-size:.63rem;text-align:center;line-height:1.15;mix-blend-mode:luminosity}
+[data-theme="light"] .icon small{mix-blend-mode:normal;color:var(--wmut)}
+
+/* windows */
+.win{position:fixed;min-width:340px;min-height:180px;background:var(--wacr);backdrop-filter:blur(26px) saturate(1.35);border:1px solid var(--wline);border-radius:8px;box-shadow:0 24px 80px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden;z-index:10}
+.win.active{border-color:var(--acc);box-shadow:0 30px 90px rgba(0,0,0,.6)}
+.win.max{border-radius:0;inset:0 0 40px 0!important;width:auto!important;height:auto!important}
+.win .tb{background:var(--whdr);padding:0;height:36px;display:flex;align-items:center;position:relative;cursor:grab;flex:0 0 auto}
+.win .tb:active{cursor:grabbing}
+.win .tb .ttl{position:absolute;left:14px;right:118px;text-align:left;font-size:.76rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win.active .tb{box-shadow:inset 0 2px 0 var(--acc)}
+.win .tb .btnc{display:flex;margin-left:auto;position:relative;z-index:2}
+.win .tb .btnc button{width:42px;height:36px;border:none;background:transparent;font-size:.72rem;color:var(--wmut);display:flex;align-items:center;justify-content:center}
+.win .tb .btnc button:hover{background:rgba(255,255,255,.12);color:var(--wfg)}
+.win .tb .btnc button.x:hover{background:#c42b1c;color:#fff}
+.win .body{flex:1;overflow:auto;padding:18px;user-select:text}
+.win .rz{position:absolute;right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize;z-index:3}
+.win .rz::after{content:"";position:absolute;right:3px;bottom:3px;width:7px;height:7px;border-right:2px solid var(--wmut);border-bottom:2px solid var(--wmut);opacity:.5;border-radius:1px}
+
+/* window content */
+.k{font-size:.64rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--acc);margin-bottom:8px}
+.kick{font-size:.72rem;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--acc2);margin-bottom:12px}
+.win h1{font-size:clamp(1.6rem,3.4vw,2.1rem);font-weight:900;letter-spacing:-.03em;line-height:1.08;margin-bottom:14px}
+.win h2{font-size:1.3rem;font-weight:800;letter-spacing:-.02em;margin-bottom:8px}
+.lead{font-size:.98rem;line-height:1.65;color:var(--wmut)}
+.craft{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.craft div{border:1px solid var(--wline);border-radius:var(--radios);padding:12px 14px;font-size:.84rem;line-height:1.55;color:var(--wmut)}
+.craft span{display:block;font-weight:800;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--acc2);margin-bottom:5px}
+.proj{border-bottom:1px solid var(--wline);padding:10px 4px;display:flex;align-items:center;gap:10px;cursor:pointer}
+.proj:last-child{border-bottom:none}
+.proj:hover{background:rgba(128,150,200,.07);border-radius:8px}
+.proj .dot{width:8px;height:8px;border-radius:99px;flex:0 0 auto}
+.proj .nme{font-weight:600;font-size:.9rem;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.proj .dsc{font-size:.74rem;color:var(--wmut);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{font-size:.58rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;border-radius:99px;padding:2px 8px;border:1px solid var(--wline);color:var(--wmut);white-space:nowrap}
+.chip.ok{color:var(--ok);border-color:var(--ok)}.chip.warn{color:var(--warn);border-color:var(--warn)}.chip.paused{color:var(--wmut);border-color:var(--wmut)}.chip.run{color:var(--run);border-color:var(--run)}
+.ai{display:inline-flex;align-items:center;gap:4px;color:var(--acc);border-color:var(--acc)}
+.ai svg{width:10px;height:10px;stroke:var(--acc)}
+.stack{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.stack span{font-size:.64rem;color:var(--wmut);background:var(--wbg2);padding:2px 8px;border-radius:6px}
+.case{margin-top:18px;border-top:1px dashed var(--wline);padding-top:14px}
+.case h3{font-size:.62rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--acc2);margin:12px 0 5px}
+.case p{font-size:.86rem;line-height:1.6;color:var(--wmut)}
+.btn{border-radius:8px;padding:8px 14px;font-weight:600;font-size:.82rem;border:1px solid var(--wline);background:var(--wbg2);color:var(--wfg)}
+.btn:hover{border-color:var(--acc);color:var(--acc)}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger:hover{background:#b3352e;border-color:#b3352e;color:#fff}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.toolbar .sp{flex:1}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:.68rem;font-weight:600;color:var(--wmut);margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;background:var(--wbg2);border:1px solid var(--wline);border-radius:7px;padding:7px 10px;color:var(--wfg);font-size:.84rem}
+.field textarea{resize:vertical;min-height:46px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.check{display:flex;align-items:center;gap:7px;font-size:.84rem}
+.check input{width:auto}
+.spacer{height:1px;background:var(--wline);margin:14px 0}
+.accrow{display:flex;gap:10px;flex-wrap:wrap}
+.accrow button{width:26px;height:26px;border-radius:99px;border:2px solid transparent;cursor:pointer;transition:transform .12s}
+.accrow button:hover{transform:scale(1.18)}
+.accrow button.sel{border-color:var(--wfg)}
+
+/* terminal */
+.term{background:var(--term);height:100%;padding:12px;font-size:.8rem;line-height:1.55;overflow:auto;cursor:text}
+.term .out div{white-space:pre-wrap}
+.term .out .cmd{color:var(--wfg)}
+.term .ok{color:var(--ok)}
+.term .err{color:#f0564a}
+.term .dim{opacity:.55}
+.term .in{display:flex;gap:6px;align-items:center}
+.term input{flex:1;background:transparent;border:none;outline:none;color:var(--wfg);font-family:var(--mono);font-size:.8rem}
+[data-theme="dark"] .term input,[data-theme="dark"] .term{color:#c6d0e0}
+
+/* taskbar — cinnamon-style panel */
+#task{position:fixed;left:0;right:0;bottom:0;height:40px;background:var(--panel);backdrop-filter:blur(26px) saturate(1.4);border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:3px;padding:0 8px;z-index:900}
+#start{width:36px;height:36px;border-radius:8px;border:none;background:transparent;font-size:1.05rem;display:flex;align-items:center;justify-content:center;color:var(--acc)}
+#start:hover,#start.on{background:rgba(255,255,255,.14)}
+#appf{display:flex;gap:2px;margin:0 2px;padding-right:8px;border-right:1px solid rgba(255,255,255,.09)}
+#appf button{width:32px;height:32px;border:none;background:transparent;border-radius:8px;display:flex;align-items:center;justify-content:center}
+#appf button:hover{background:rgba(255,255,255,.12)}
+#appf .t{width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.58rem;font-weight:800;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.28)}
+#task .wins{display:flex;gap:4px;flex:1;overflow:hidden;justify-content:flex-start;height:100%;align-items:center}
+#task .wins button{position:relative;height:34px;padding:0 14px;border:none;border-radius:6px;background:transparent;font-size:.73rem;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#task .wins button:hover{background:rgba(255,255,255,.1)}
+#task .wins button.on{background:rgba(136,193,66,.24);color:var(--wfg)}
+#task .wins button.on::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:2px;width:10px;height:3px;border-radius:3px;background:var(--acc)}
+#task .tray{margin-left:2px;display:flex;align-items:center;gap:6px;padding:0 4px;height:30px;border-radius:7px}
+#task .tray i{width:9px;height:9px;border-radius:3px;display:block;opacity:.85}
+#task .clock{margin-left:2px;font-size:.66rem;color:var(--wmut);text-align:right;line-height:1.2;padding:4px 9px;border-radius:6px}
+#task .clock:hover{background:rgba(255,255,255,.1)}
+
+/* start menu */
+#menu{position:fixed;left:10px;bottom:44px;z-index:950;background:var(--panel);backdrop-filter:blur(32px) saturate(1.4);border:1px solid var(--wline);border-radius:12px;width:384px;padding:12px;box-shadow:0 30px 90px rgba(0,0,0,.6);display:none}
+#menu.open{display:block}
+#menu .sbar input{width:100%;background:rgba(255,255,255,.08);border:1px solid transparent;border-radius:8px;padding:9px 12px;font-size:.85rem;color:var(--wfg);outline:none}
+#menu .sbar input::placeholder{color:var(--wmut)}
+#menu .sbar input:focus{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.25)}
+#mlist{max-height:360px;overflow:auto;margin-top:10px;padding-right:2px}
+#mlist button{width:100%;text-align:left;padding:9px 12px;border:none;border-radius:8px;font-size:.85rem;display:flex;gap:11px;align-items:center}
+#mlist button:hover{background:rgba(255,255,255,.12)}
+#mlist button .mono{color:var(--acc);font-size:.64rem;width:24px;text-align:center}
+#mlist button b{color:var(--acc)}
+#mlist hr{border:none;border-top:1px solid var(--wline);margin:6px 4px}
+.ctx{position:fixed;z-index:980;background:var(--wacr);backdrop-filter:blur(26px) saturate(1.35);border:1px solid var(--wline);border-radius:8px;min-width:180px;padding:6px;display:none;box-shadow:0 20px 60px rgba(0,0,0,.55)}
+.ctx.open{display:block}
+.ctx button{width:100%;text-align:left;padding:7px 10px;border:none;border-radius:6px;font-size:.82rem;display:flex;gap:8px}
+.ctx button:hover{background:var(--wbg2)}
+body:not(.owner) .admin{display:none}
+@media(max-width:640px){#icons{max-height:calc(100% - 76px)}.win{max-width:96vw;border-radius:8px}.row2,.craft{grid-template-columns:1fr}.nav nav{gap:10px}.hero{padding:54px 18px 40px}.wrap{padding:8px 18px 16px}}
+
+/* landing — portfolio view (what visitors actually see; OS is the bonus layer) */
+#site{position:fixed;inset:0;overflow:auto;background:var(--bg);z-index:940;scroll-behavior:smooth;line-height:1.6}
+body.view-os #site{display:none}
+.nav{position:sticky;top:0;background:rgba(13,15,18,.65);border-bottom:none;z-index:5}
+.nav .in{max-width:1100px;margin:0 auto;padding:15px 24px;display:flex;align-items:center;gap:18px}
+.nav .logo{font-weight:900;font-size:1.04rem;letter-spacing:-.02em}
+.nav .logo span{color:var(--acc)}
+.nav nav{display:flex;gap:16px;margin-left:auto;align-items:center;flex-wrap:wrap}
+.nav nav button{font-size:.82rem;color:var(--wmut);border:none;background:none;padding:2px;cursor:pointer}
+.nav nav button:hover{color:var(--wfg)}
+.hero{max-width:1100px;margin:0 auto;padding:118px 24px 92px}
+.hero h1{font-size:clamp(2.6rem,6vw,4rem);font-weight:900;letter-spacing:-.045em;line-height:1.04;margin:22px 0 26px}
+.hero .lead{max-width:640px;font-size:1.08rem;line-height:1.75}
+.cta{display:flex;gap:14px;margin-top:36px;flex-wrap:wrap}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 24px 30px}
+.sec{margin-top:100px;scroll-margin-top:88px}
+.sec .k2{font-size:.72rem;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--acc2);margin-bottom:12px}
+.sec h2{font-size:2rem;font-weight:800;letter-spacing:-.025em;margin-bottom:8px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:26px;margin-top:34px}
+.card{border:1px solid var(--wline);border-radius:var(--radius);padding:28px;background:var(--wbg);cursor:pointer}
+.card:hover{border-color:var(--acc)}
+.card .ct{font-size:.64rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--acc)}
+.card h3{font-size:1.12rem;font-weight:800;margin:7px 0}
+.card .case{margin:6px 0 0;border-top:1px dashed var(--wline);padding-top:6px}
+.card .case h3{font-size:.6rem}
+.card .case p{font-size:.78rem;line-height:1.55}
+.grp{margin:44px 0 12px;font-size:.74rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--acc2)}
+.crow{border-bottom:1px solid var(--wline);padding:15px 14px;display:flex;align-items:center;gap:14px;cursor:pointer;border-radius:12px}
+.crow:last-child{border-bottom:none}
+.crow:hover{background:rgba(128,150,200,.07)}
+.crow .dot{width:9px;height:9px;border-radius:99px;flex:0 0 auto}
+.crow .nme{font-weight:600;font-size:.94rem;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.crow .dsc{font-size:.8rem;color:var(--wmut);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#foot{border-top:1px solid var(--wline);margin-top:120px;padding:46px 24px 96px;color:var(--wmut);font-size:.86rem}
+#foot .in{max-width:1100px;margin:0 auto;display:flex;gap:18px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+
+/* === landing polish — joshwcomeau-style gradients, blobs, glow + adhamdannaway cursor face === */
+#site{background:radial-gradient(1100px 540px at 82% -8%,rgba(76,143,42,.14),transparent 62%),radial-gradient(980px 520px at -6% 106%,rgba(142,212,99,.10),transparent 56%),var(--bg)}
+#site::before,#site::after{content:"";position:fixed;border-radius:50%;filter:blur(84px);pointer-events:none;z-index:0}
+#site::before{width:520px;height:520px;background:radial-gradient(circle,#58a62b 0%,transparent 62%);top:-150px;right:-150px;opacity:.22;animation:blobdrift 18s ease-in-out infinite}
+#site::after{width:480px;height:480px;background:radial-gradient(circle,#8ed463 0%,transparent 62%);bottom:-140px;left:-140px;opacity:.18;animation:blobdrift 24s ease-in-out infinite reverse}
+@keyframes blobdrift{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-30px,26px,0) scale(1.1)}}
+.nav,.hero,.wrap,#foot{position:relative;z-index:1}
+.grad{background:linear-gradient(93deg,#58a62b 0%,#8ed463 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nav .logo span.grad{color:transparent}
+#site .kick,#site .k2{background:linear-gradient(93deg,#58a62b,#8ed463 55%);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:12px}
+#site .nav nav button{font-weight:600;padding:7px 4px}
+#site .nav nav button:hover{color:var(--wfg)}
+#site .nav nav .rsm{background:linear-gradient(93deg,#58a62b,#8ed463 55%);color:#fff;border-radius:99px;padding:6px 14px;font-weight:700}
+#site .nav nav .rsm:hover{color:#fff;transform:translateY(-1px);box-shadow:0 8px 20px rgba(76,143,42,.42)}
+.hero{display:grid;grid-template-columns:1fr auto;align-items:center;gap:72px;padding-top:96px}
+.face{margin:auto;will-change:transform}
+.face svg{display:block;width:180px;height:180px;filter:drop-shadow(0 22px 46px rgba(76,143,42,.38))}
+.eyeG{transform-box:fill-box;transform-origin:center;animation:blink 4.8s infinite}
+@keyframes blink{0%,95%,100%{transform:scaleY(1)}96.5%,97.5%{transform:scaleY(.06)}}
+#site .btn{background:var(--wbg);border-color:var(--wline);border-radius:12px;padding:13px 22px;font-size:.9rem;transition:.16s}
+#site .btn:hover{transform:translateY(-2px);border-color:#58a62b;color:var(--wfg);box-shadow:0 10px 26px rgba(76,143,42,.28)}
+#site .btn.primary{background:linear-gradient(93deg,#58a62b,#8ed463 55%);border:none;color:#fff;font-weight:700;box-shadow:0 12px 30px rgba(76,143,42,.35)}
+#site .btn.primary:hover{transform:translateY(-2px);color:#fff;box-shadow:0 16px 40px rgba(76,143,42,.5);filter:brightness(1.06)}
+#site .card{background:var(--pj-card);backdrop-filter:blur(6px);border:1px solid var(--pj-line);border-radius:18px;transition:.18s}
+#site .card:hover{transform:translateY(-4px);border-color:rgba(76,143,42,.5);box-shadow:0 22px 52px rgba(76,143,42,.22)}
+#site .grp{background:linear-gradient(93deg,#58a62b,#8ed463 55%);-webkit-background-clip:text;background-clip:text;color:transparent;margin:34px 0 10px}
+#site .crow{border-radius:12px;padding:15px 14px;transition:.12s}
+#site .crow:hover{background:linear-gradient(90deg,rgba(142,212,99,.08),rgba(76,143,42,.08));box-shadow:inset 3px 0 0 #8ed463}
+[data-theme="dark"] #site .crow:hover .nme{color:#fff}
+#site .craft div{background:var(--pj-card);backdrop-filter:blur(6px);border:1px solid var(--pj-line);border-radius:14px}
+#site #foot{color:var(--wmut)}
+@media(max-width:900px){.hero{grid-template-columns:1fr;gap:36px;padding-top:64px}.face{order:-1}.face svg{width:140px;height:140px}}
+</style>
 </head>
-<body>
-    <header>
-        <h2 id="Name">Adnan Sami</h2>
-        <p id="Title">Junior Developer</p>
-        <p id="ContactInfo">019*******623</p>
-    </header>
-    <main>
-        <p id="About">Dedicated and results-oriented professional with a passion for programming,web-development, seeking a challenging and rewarding opportunity to leverage my education, skills, and experience to contribute to the success of a dynamic organization. I aspire to continuously learn and grow while making a meaningful impact on projects and teams.</p>
-    <div id="ExperienceContainer"class="container-in">
-        <div id="Experience"  class="container" >Experience:</div>
-        <div id="ExperienceDetails" class="details" >
+<body class="view-site">
+<div id="boot"><div class="logo">adnan<span>/</span>OS</div><div style="font-size:.6rem;font-weight:700;letter-spacing:.5em;text-transform:uppercase;color:var(--wmut)">linux mint edition</div><div class="bar"><i id="bootbar"></i></div></div>
+<div id="wall" class="wp1"></div>
+<div id="site"></div>
+<div id="icons"></div>
+<div id="menu">
+  <div class="sbar"><input id="msearch" placeholder="Search apps and commands…" autocomplete="off" spellcheck="false"></div>
+  <div id="mlist"></div>
+</div>
+<div class="ctx" id="ctx"></div>
+<div id="task">
+  <button id="start" onclick="toggleMenu()" title="Start"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2c3.2 3 5.2 6.3 5.2 9.6A5.2 5.2 0 0 1 12 16.8a5.2 5.2 0 0 1-5.2-5.2C6.8 8.3 8.8 5 12 2zm6 15.4h-4v3h4v-3z"/></svg></button>
+  <div class="appf" id="appf">
+    <button onclick="openApp('terminal')" title="Terminal"><span class="t" style="background:hsl(20 80% 55%)">&gt;_</span></button>
+    <button onclick="openApp('projects')" title="Projects"><span class="t" style="background:hsl(150 80% 55%)">PR</span></button>
+    <button onclick="openApp('about')" title="About"><span class="t" style="background:hsl(215 80% 55%)">AB</span></button>
+    <button onclick="openApp('essays')" title="Writings"><span class="t" style="background:hsl(265 80% 55%)">NB</span></button>
+    <button onclick="openApp('kb')" title="Knowledge base"><span class="t" style="background:hsl(95 80% 55%)">KB</span></button>
+    <button onclick="openApp('settings')" title="Settings"><span class="t" style="background:hsl(315 80% 55%)">SE</span></button>
+  </div>
+  <div class="wins" id="taskwins"></div>
+  <div class="tray" id="tray"><i title="Network" style="background:var(--ok)"></i><i title="Audio" style="background:var(--acc)"></i><i title="Battery" style="background:var(--wmut)"></i></div>
+  <div class="clock mono" id="clock"></div>
+</div>
 
-            <ul>
-                <li>UITS Computer Club - Cyber Security Wing</li>
-                <dd> - Industry Relations Manager</dd>
-                <dd> - 1 year</dd>
-                <li>UITS Computer Club - Competitive programming Wing</li>
-                <dd> - Junior Executive</dd>
-                <dd> - 6 months</dd>
-            </ul>
+<script src="data.js"></script>
+<script>
+/* ================= data ================= */
+const CATS=["Security / CTF","Web Full-Stack","AI / Agents","Backend / Microservices","Tooling / Scraping / Scripting","Infra / DevOps","Code-Recording","Realtime / Chat"];
+const HUE=[215,150,265,20,37,185,315,95];
+const ACCENTS=[["#88c142","Mint","#9fd763"],["#6ea8ff","Blue","#a78bfa"],["#b18cff","Purple","#ff9ad1"],["#ff7ac8","Pink","#b18cff"],["#38bdf8","Cyan","#6ea8ff"],["#4ade80","Green","#38bdf8"],["#ffb73f","Amber","#ff7ac8"]];
+const WALLS=[["wp1","Deep indigo"],["wp2","Violet dusk"],["wp3","Emerald night"],["wp4","Mint green"],["wp5","Mint leaves"],["wp6","Mint dawn"]];
+const catHue=c=>HUE[CATS.indexOf(c)]??215;
+const SPARK='<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>';
+const ESSAYS=[
+  [2,"Three generations of the same rental product","Smart-Rent-System → Smart-Thikana → RentMatch. Phase 1 shipped, the map + chat core survived both rewrites, and the gov tax-key idea is what actually differentiates it."],
+  [1,"Why I paused a CTF platform at ~70%","The exec-sandbox idea was the hard 30% — and I let polyglot-microservices inherit it mid-flight. Lesson: carve the one hardest subsystem out of a project before the rest stalls."],
+  [5,"LocalBrain: an API from a website that never intended one","One Playwright session, one SSE network-tap. Patching a ChatGPT browser chat into an OpenAI/Anthropic/MCP-shaped endpoint — with 99 offline tests — taught me more about contracts than any spec."]
+];
+let projects=JSON.parse(JSON.stringify(window.PORTFOLIO_DATA||[]));
+const owner=location.hash==="#admin";
+const KEY="adnanos_v1";
+function loadPrefs(){
+  try{const d=JSON.parse(localStorage.getItem(KEY));
+    if(d&&d.theme)document.documentElement.dataset.theme=d.theme==="light"?"light":"dark";
+    if(d&&d.wall)document.getElementById("wall").className=d.wall;
+    if(d&&d.accent)applyAccent(d.accent);
+  }catch(e){}
+}
+const store=()=>localStorage.setItem(KEY,JSON.stringify({theme:document.documentElement.dataset.theme,wall:document.getElementById("wall").className,accent}));
+const stcl=s=>{s=s.toLowerCase();return /finish|done|complete/.test(s)?"ok":/paus/.test(s)?"paused":/ongo|idea/.test(s)?"run":"warn";};
+const aiB=p=>p.ai?`<span class="chip ai">${SPARK}AI</span>`:"";
+if(owner){document.body.classList.add("owner");document.title="adnan — full-stack developer portfolio [admin — editable]";}else{document.title="adnan — full-stack developer portfolio";}
 
-        </div>
+/* ================= window manager ================= */
+let zTop=10,wins=[];
+function openApp(kind,opt){
+  const map={about:"About",projects:"Projects",terminal:"Terminal",settings:"Settings",editor:"New project",kb:"Knowledge base",essays:"Writings"};
+  if(kind==="project"){const p=projects.find(x=>x.id===opt);openWin("project:"+p.id,p.name);return;}
+  if(kind==="kb"){openWin("kb","Knowledge base");return;}
+  if(kind==="essays"){openWin("essays","Writings");return;}
+  openWin(kind,map[kind]);
+}
+function openWin(id,title){
+  const exist=wins.find(w=>w.id===id);
+  if(exist){focus(exist);return;}
+  const w={id,title:title||id,x:56+Math.min(wins.length*26,200),y:46+Math.min(wins.length*24,150),z:++zTop,min:false,max:false,kind:id.split(":")[0]};
+  wins.push(w);renderWin(w);
+}
+function closeWin(id){wins=wins.filter(w=>w.id!==id);document.getElementById("win-"+cssid(id))?.remove();renderTask();}
+function focus(w){w.z=++zTop;w.min=false;const el=document.getElementById("win-"+cssid(w.id));if(el)el.style.display="";document.querySelectorAll(".win").forEach(x=>x.classList.toggle("active",x.dataset.wid===cssid(w.id)));renderTask();
+  const ti=el?.querySelector(".term input");if(ti&&w.kind==="terminal")ti.focus();}
+function cssid(id){return String(id).replace(/[^a-z0-9]/gi,"_");}
+function renderTask(){
+  document.getElementById("taskwins").innerHTML=wins.map(w=>`<button class="mono${w.min?"":""}" onclick="taskGo('${w.id}')">• ${w.title}</button>`).join("");
+}
+function taskGo(id){const w=wins.find(x=>x.id===id);if(w.min){w.min=false;const el=document.getElementById("win-"+cssid(id));if(el)el.style.display="";}focus(w);}
+function SZ(kind){return kind==="terminal"?[680,400]:kind==="project"?[640,500]:kind==="essays"?[580,480]:kind==="editor"?[560,560]:[540,460];}
+function renderWin(w){
+  document.getElementById("menu").classList.remove("open");
+  const prev=document.getElementById("win-"+cssid(w.id));
+  const hadInput=w.kind==="terminal"&&prev?.contains(document.activeElement);
+  prev?.remove();
+  const [W,H]=SZ(w.kind);
+  const el=document.createElement("div");el.className="win active";el.id="win-"+cssid(w.id);el.dataset.wid=cssid(w.id);
+  el.style.cssText=`left:${w.x}px;top:${w.y}px;width:${W}px;height:${H}px;z-index:${w.z}`;
+  el.innerHTML=`<div class="tb"><span class="ttl">${w.title}</span>
+    <div class="btnc"><button title="minimize">–</button>
+    <button title="maximize" onclick="maxWin('${w.id}')">▢</button><button class="x" onclick="closeWin('${w.id}')">✕</button></div></div>
+    <div class="body">${bodyFor(w)}</div><div class="rz"></div>`;
+  document.body.appendChild(el);
+  wire(w,el);
+  if(w.kind==="terminal"){const i=el.querySelector(".term input");if(!hadInput)i.focus();}
+  renderTask();
+}
+function wire(w,el){
+  const tb=el.querySelector(".tb");
+  let sx,sy,ox,oy,drag=false;
+  tb.addEventListener("pointerdown",e=>{if(e.target.closest(".btnc"))return;sx=e.clientX;sy=e.clientY;ox=el.offsetLeft;oy=el.offsetTop;drag=true;tb.setPointerCapture(e.pointerId);focus(w);});
+  tb.addEventListener("pointermove",e=>{if(!drag)return;const nx=ox+e.clientX-sx,ny=oy+e.clientY-sy;w.x=Math.max(-el.offsetWidth+90,Math.min(innerWidth-70,nx));w.y=Math.max(0,Math.min(innerHeight-52,ny));el.style.left=w.x+"px";el.style.top=w.y+"px";});
+  tb.addEventListener("pointerup",()=>drag=false);
+  tb.addEventListener("dblclick",()=>maxWin(w.id));
+  const rz=el.querySelector(".rz");
+  let rd=false,rsx,rsy,rw,rh;
+  rz.addEventListener("pointerdown",e=>{rd=true;rsx=e.clientX;rsy=e.clientY;rw=el.offsetWidth;rh=el.offsetHeight;rz.setPointerCapture(e.pointerId);});
+  rz.addEventListener("pointermove",e=>{if(!rd)return;el.style.width=Math.max(340,rw+e.clientX-rsx)+"px";el.style.height=Math.max(180,rh+e.clientY-rsy)+"px";if(w.max){w.max=false;el.classList.remove("max");} });
+  rz.addEventListener("pointerup",()=>rd=false);
+  el.querySelector(".btnc .x").addEventListener("click",e=>{e.stopPropagation();closeWin(w.id);});
+  el.querySelector(".btnc button:first-of-type").addEventListener("click",e=>{e.stopPropagation();w.min=true;el.style.display="none";renderTask();});
+  if(w.kind==="terminal"){
+    const i=el.querySelector(".term input");
+    const term=el.querySelector(".term");
+    term.addEventListener("pointerdown",()=>i.focus());
+    i.addEventListener("keydown",e=>{
+      if(e.key==="Enter"){runCmd(i.value.trim(),w);i.value="";w.hi=-1;}
+      else if(e.key==="ArrowUp"){e.preventDefault();w.hi=(w.hi===-1&&w.hist.length)?w.hist.length-1:Math.max(-1,(w.hi??-1)-1);i.value=w.hi>=0?w.hist[w.hi]:"";}
+      else if(e.key==="ArrowDown"){e.preventDefault();w.hi=Math.min((w.hi??-1)+1,w.hist.length-1);i.value=w.hi>=0?w.hist[w.hi]:"";}
+      else if(e.key==="Tab"){e.preventDefault();if(i.value.trim()){const hit=Object.keys(CMDS).filter(c=>c.startsWith(i.value.trim().toLowerCase()));if(hit.length===1)i.value=hit[0];else if(hit.length>1)i.value=longest(hit);}}
+    });
+  }
+  if(w.kind==="editor")initEditor(el,w);
+}
+function longest(arr){let s=arr[0];for(let i=1;i<arr.length;i++){let j=0;while(j<s.length&&s[j]===arr[i][j])j++;s=s.slice(0,j);}return s;}
+function maxWin(id){const w=wins.find(x=>x.id===id),el=document.getElementById("win-"+cssid(id));if(!w.max){w.rx=w.x;w.ry=w.y;}w.max=!w.max;el.classList.toggle("max",w.max);if(!w.max){w.x=w.rx||w.x;w.y=w.ry||w.y;el.style.left=w.x+"px";el.style.top=w.y+"px";}focus(w);}
+function bodyFor(w){
+  const p=w.kind==="project"?projects.find(x=>x.id===+w.id.split(":")[1]):null;
+  if(w.kind==="project"&&p)return `
+    <div class="k">${p.cat}</div><h2>${p.name} ${aiB(p)}</h2>
+    <p class="lead">${p.desc}</p>
+    <div style="margin-top:10px"><span class="chip ${stcl(p.status)}">${p.status}</span> ${p.link?`<a href="${p.link}" target="_blank" rel="noopener">open ↗</a>`:""}</div>
+    <div class="stack">${p.stack.split(",").map(s=>`<span>${s.trim()}</span>`).join("")}</div>
+    <div class="case">
+      <h3>Problem</h3><p>${(p.case&&p.case.problem)||p.desc}</p>
+      <h3>Approach</h3><p>${(p.case&&p.case.approach)||"Stood it up, kept it boring where it matters, iterated on the parts users touch. Full work lives in the repo."}</p>
+      <h3>Stack &amp; learning</h3><p>${(p.case&&(p.case.learning||p.case.approach))||p.stack}</p>
+      <h3>Outcome</h3><p>${(p.case&&p.case.outcome)||("Shipped and in the archive below. Status: "+p.status)}</p>
     </div>
-    <div id="EducationContainer"class="container-in">
-        <div id="Education"class="container">Education:</div>
-        <div id="EducationDetails"class="details">
-
-            <ul>
-                <li>BSC in CSE</li>
-                <dd> - University of Information Technology & Sciences</dd>
-                <li>HSC in Science</li>
-                <dd> - Uttara High School & College</dd>
-                <li>SSC in Science</li>
-                <dd> - South Point School & College</dd>
-            </ul>
-
-        </div>
+    <div class="toolbar"><button class="btn admin" onclick="openEditorId(${p.id})">✎ Edit</button><button class="btn danger admin" onclick="delProject(${p.id})">✕ Delete</button><div class="sp"></div><button class="btn primary admin" onclick="openEditorId()">＋ New</button></div>`;
+  if(w.kind==="about")return `
+    <div class="kick">adnan · full-stack developer</div>
+    <h1>I design and build software that ships<span style="color:var(--acc2)">.</span></h1>
+    <p class="lead">Security tooling, rental-marketplace platforms, AI-agent infrastructure. I keep each project honest — shipped vs in progress vs paused — because shipping in public is the whole point.</p>
+    <div class="craft">
+      <div><span>I design</span>Flows that read like a product before a line of code: booking maps, chat, verification, agent pipelines.</div>
+      <div><span>I build</span>Go / Python / TypeScript backends, React front ends, sandboxes and scrapers — wired end to end.</div>
     </div>
-    <div id="SkillContainer"class="container-in">
-        <div id="Skill" class="container">Skill:</div>
-        <div id="SkillDetails"class="details">
+    <div class="toolbar"><button class="btn" onclick="openApp('projects')">View projects</button><button class="btn" onclick="openApp('essays')">Writings</button><button class="btn primary" onclick="downloadTex()">Download resume (.tex)</button></div>
+    <div class="spacer"></div>
+    <p class="lead mono" style="font-size:.78rem">&lt;your-email@example.com&gt; · github.com/&lt;handle&gt;<br><span style="opacity:.7">or type <b>terminal</b> → <b>help</b> in this OS</span></p>`;
+  if(w.kind==="projects")return `
+    <div class="k">Editable — per INSTRUCTION.txt</div>
+    <p class="lead">${projects.length} projects across ${CATS.length} categories ${SPARK}AI marks model-powered · status chips = shipped / running / paused</p>
+    <div class="toolbar"><button class="btn admin" onclick="openEditorId()">＋ Add project</button><button class="btn admin" onclick="if(confirm('Restore original 19?')){localStorage.removeItem('adnanos_v1');location.reload();}">↺ Reset</button><div class="sp"></div><button class="btn primary admin" onclick="exportData()">⬇ Export data.js</button><button class="btn" onclick="downloadTex()">⬇ .tex</button></div>
+    ${projects.map(p=>`<div class="proj" onclick="openApp('project',${p.id})">
+      <span class="dot" style="background:hsl(${catHue(p.cat)} 80% 55%)"></span>
+      <span class="nme">${p.name}${aiB(p)}</span><span class="chip ${stcl(p.status)}">${p.status}</span><span class="dsc">${p.desc}</span></div>`).join("")}`;
+  if(w.kind==="settings")return `
+    <div class="kick">Appearance</div>
+    <div class="field"><label>Wallpaper</label><select onchange="setWall(this.value)">${WALLS.map(([v,n])=>`<option value="${v}"${document.getElementById("wall").className===v?" selected":""}>${n}</option>`).join("")}</select></div>
+    <div class="field"><label>Theme</label><select onchange="setMode(this.value)"><option value="dark"${document.documentElement.dataset.theme==="dark"?" selected":""}>Dark</option><option value="light"${document.documentElement.dataset.theme==="light"?" selected":""}>Light</option></select></div>
+    <div class="field"><label>Accent color</label><div class="accrow">${ACCENTS.map(([c,n])=>`<button data-c="${c}" style="background:${c}" title="${n}" onclick="setAcc('${c}')"></button>`).join("")}</div></div>
+    <div class="spacer"></div><div class="kick">Data</div>
+    <div class="toolbar admin"><button class="btn" onclick="if(confirm('Restore original 19?')){localStorage.removeItem('adnanos_v1');location.reload();}">↺ Reset to original 19</button></div>`;
+  if(w.kind==="kb")return `<div class="k">Knowledge base</div>`+KBS.map(([f,d],i)=>`<div class="proj"><span class="dot" style="background:hsl(${HUE[i%8]} 80% 55%)"></span><span class="nme">${f}</span><span class="dsc">${d}</span></div>`).join("")+
+    `<p class="lead" style="margin-top:10px">Open the files from the same folder as index.html (the portfolio folder).</p>`;
+  if(w.kind==="editor")return `
+    <div class="k" id="edTitle">New project</div><input type="hidden" id="f_id">
+    <div class="field"><label>Name *</label><input id="f_name"></div>
+    <div class="field"><label>What it does *</label><textarea id="f_desc"></textarea></div>
+    <div class="row2"><div class="field"><label>Category</label><select id="f_cat"></select></div>
+    <div class="field"><label>Status</label><select id="f_status">${["In progress","Ongoing","Paused","Finished","Idea"].map(s=>`<option>${s}</option>`).join("")}</select></div></div>
+    <div class="field"><label>Stack / learning points (comma separated)</label><input id="f_stack"></div>
+    <div class="row2"><div class="field"><label>Resume group</label><select id="f_group"><option value="main">main — featured</option><option value="completed">completed</option><option value="hobby">hobby — exploration</option><option value="hide">hide</option></select></div>
+    <div class="field"><label>Live link (optional)</label><input id="f_link"></div></div>
+    <div class="field check"><input type="checkbox" id="f_ai"><label for="f_ai">AI-powered project</label></div>
+    <div class="spacer"></div><div class="k" style="color:var(--acc2)">Case study — optional</div>
+    <div class="field"><label>Problem — why this exists</label><textarea id="f_problem"></textarea></div>
+    <div class="field"><label>Approach — how you built it</label><textarea id="f_approach"></textarea></div>
+    <div class="field"><label>Outcome / learning</label><textarea id="f_outcome"></textarea></div>
+    <div class="toolbar"><button class="btn primary" onclick="saveProject()">Save project</button><button class="btn admin" onclick="exportData()">Export data.js</button><button class="btn" onclick="closeWin('editor')">Cancel</button></div>`;
+  if(w.kind==="essays")return `<div class="k">Writings</div><p class="lead">Notes on projects I shipped, hollowed out, or repurposed.</p>`+
+    ESSAYS.map(([id,t,body])=>{const p=projects.find(x=>x.id===id);return `<div class="proj" onclick="openApp('project',${id})"><span class="dot" style="background:hsl(${catHue(p?.cat||0)} 80% 55%)"></span><div style="flex:1;min-width:0"><div style="font-size:.86rem;font-weight:700;margin-bottom:2px">${t}</div><div style="font-size:.78rem;color:var(--wmut);line-height:1.5">${body}</div></div></div>`;}).join("");
+  if(w.kind==="terminal")return `<div class="term"><div class="out" id="termout"><div style="opacity:.55;margin-bottom:8px">adnan/OS — type <b>help</b> for the catalog.</div></div><div class="in"><span style="color:var(--acc)">adnan@adnan-os</span><span style="color:var(--wmut)">:~$</span><input autocomplete="off" spellcheck="false"></div></div>`;
+  return `<p class="lead">Unknown window.</p>`;
+}
+function openEditorId(id){
+  if(!owner)return;
+  const p=id?projects.find(x=>x.id===id):null;
+  const title=p?"Edit: "+p.name:"New project";
+  openWin("editor",title);
+  const set=(n,v)=>document.getElementById(n).value=v;
+  if(p){set("f_id",p.id);set("f_name",p.name);set("f_desc",p.desc);set("f_cat",p.cat);set("f_status",p.status);set("f_stack",p.stack);set("f_group",p.group);set("f_link",p.link);set("f_problem",p.case?.problem||"");set("f_approach",p.case?.approach||"");set("f_outcome",p.case?.outcome||"");document.getElementById("f_ai").checked=p.ai||false;}
+  const el=document.getElementById("win-editor");el.querySelector("#f_cat").innerHTML=CATS.map(c=>`<option>${c}</option>`).join("");set("f_cat",p?.cat||CATS[1]);
+  if(!p){["f_id","f_name","f_desc","f_stack","f_link","f_problem","f_approach","f_outcome"].forEach(k=>set(k,""));document.getElementById("f_status").value="In progress";document.getElementById("f_group").value="main";document.getElementById("f_ai").checked=false;}
+  document.getElementById("edTitle").textContent=title;
+}
+function initEditor(el,w){const sel=el.querySelector("#f_cat");if(sel.options.length<CATS.length)sel.innerHTML=CATS.map(c=>`<option>${c}</option>`).join("");}
+function saveProject(){
+  if(!owner)return;
+  const v=n=>document.getElementById(n).value.trim();
+  const clean=s=>s.replace(/[<>]/g,"");
+  if(!v("f_name")||!v("f_desc")){alert("Name and description required.");return;}
+  const data={name:clean(v("f_name")),desc:clean(v("f_desc")),cat:v("f_cat"),status:v("f_status"),stack:clean(v("f_stack"))||"-",group:v("f_group"),link:v("f_link"),ai:document.getElementById("f_ai").checked};
+  const cse={problem:v("f_problem"),approach:v("f_approach"),outcome:v("f_outcome")};
+  if(Object.values(cse).some(Boolean))data.case=cse;else delete data.case;
+  const id=document.getElementById("f_id").value;
+  if(id){Object.assign(projects.find(x=>x.id==id),data);}
+  else{data.id=Math.max(0,...projects.map(x=>x.id))+1;projects.push(data);}
+  const ed=wins.find(x=>x.id==="editor");if(ed)closeWin("editor");openApp("projects");refreshAll();
+}
+function delProject(id){if(!owner)return;if(confirm("Delete?")){projects=projects.filter(x=>x.id!==id);closeWin("project:"+id);refreshAll();}}
+function refreshAll(){wins.forEach(w=>renderWin(w));renderIcons();renderLand();}
 
-            <ul>
-                <li>Effecient in :</li>
-                <dd>C</dd>
-                <dd>C++</dd>
-                <dd>Java</dd>
-                <dd>Python</dd>
-                <li>Problem Solving :</li>
-                <dd>Beecrowd Ranking | Top 3% 17,307</dd>
-                <dd>Hackerrank Gold level</dd>
-                
-            </ul>
+/* ================= desktop icons ================= */
+function renderIcons(){
+  const apps=[["about","About me","AB",215],["projects","Projects","PR",150],["terminal","Terminal",">_",20],["essays","Writings","NB",265],["settings","Settings","SE",315],["kb","Knowledge base","KB",95],["site","Website","W",225]];
+  const quick=projects.filter(p=>p.group==="main").slice(0,3).map(p=>["project:"+p.id,p.name,p.name.slice(0,2).toUpperCase(),catHue(p.cat)]);
+  document.getElementById("icons").innerHTML=[...apps,...(owner?[["editor","New project","＋",320]]:[]),...quick].map(([k,t,g,h,c])=>`
+    <div class="icon ${c||""}" data-k="${k}" ondblclick="dbl('${k}')" onclick="sel(this)">
+      <div class="tile" style="background:linear-gradient(145deg,hsl(${h} 68% 55%),hsl(${h} 62% 32%))">${g}</div><small>${t}</small></div>`).join("");
+}
+function sel(el){document.querySelectorAll(".icon").forEach(i=>i.classList.remove("sel"));el.classList.add("sel");}
+function dbl(k){if(k==="site"){viewSite();return;}if(k.startsWith("project:")){openApp("project",+k.split(":")[1]);return;}openApp(k);}
 
+/* ================= landing — portfolio view ================= */
+function viewSite(){document.body.classList.add("view-site");document.body.classList.remove("view-os");closeMenu();closeCtx();}
+function viewOS(){document.body.classList.remove("view-site");document.body.classList.add("view-os");closeMenu();closeCtx();}
+function landOpen(kind,opt){viewOS();setTimeout(()=>openApp(kind,opt),60);}
+function landEdit(id){viewOS();setTimeout(()=>openEditorId(id),60);}
+function renderLand(){
+  const main=projects.filter(p=>p.group==="main"&&p.case).slice(0,3);
+  const cards=main.map(p=>`<div class="card" onclick="landOpen('project',${p.id})">
+      <span class="ct">${p.cat}</span><h3>${p.name} ${aiB(p)}</h3>
+      <span class="chip ${stcl(p.status)}" style="align-self:flex-start">${p.status}</span>
+      <p class="lead">${p.desc}</p>
+      <div class="case">${p.case&&p.case.problem?`<h3>Problem</h3><p>${p.case.problem}</p>`:""}${p.case&&p.case.outcome?`<h3>Outcome</h3><p>${p.case.outcome}</p>`:""}</div>
+    </div>`).join("");
+  const grouped=CATS.map(cat=>{const l=projects.filter(p=>p.cat===cat);if(!l.length)return "";return `<div class="grp">${cat}</div>`+l.map(p=>`<div class="crow" onclick="landOpen('project',${p.id})"><span class="dot" style="background:hsl(${catHue(cat)} 80% 55%)"></span><span class="nme">${p.name}${aiB(p)}</span><span class="chip ${stcl(p.status)}">${p.status}</span><span class="dsc">${p.desc}</span>${owner?`<button class="btn admin" style="padding:3px 8px;font-size:.66rem" onclick="event.stopPropagation();landEdit(${p.id})">✎</button>`:""}</div>`);}).join("");
+  const essays=ESSAYS.map(([id,t,b])=>`<div class="crow" onclick="landOpen('project',${id})"><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:.92rem;margin-bottom:3px">${t}</div><div style="font-size:.8rem;color:var(--wmut);line-height:1.55">${b}</div></div></div>`).join("");
+  const sc=id=>`document.getElementById('${id}').scrollIntoView({behavior:'smooth'})`;
+  const navB=`<button onclick="${sc('sec-projects')}">Projects</button><button onclick="${sc('sec-writings')}">Writings</button><button onclick="${sc('sec-about')}">About</button><button class="rsm" onclick="downloadTex()">Resume (.tex)</button><button onclick="viewOS()">Desktop ↗</button>${owner?`<button class="admin" onclick="viewOS();setTimeout(openEditorId,150)">＋ New</button>`:""}`;
+  document.getElementById("site").innerHTML=`
+    <header class="nav"><div class="in"><span class="logo"><span class="grad">adnan</span><span>/</span></span><nav>${navB}</nav></div></header>
+    <section class="hero">
+      <div>
+        <div class="kick">adnan · full-stack developer</div>
+        <h1>I design and build software <span class="grad">that ships.</span></h1>
+        <p class="lead">Security tooling, rental-marketplace platforms, AI-agent infrastructure — each one honest about where it stands: shipped, running, or paused. The same dataset powers this page and a working desktop OS below.</p>
+        <div class="cta">
+          <button class="btn primary" onclick="${sc('sec-projects')}">View projects</button>
+          <button class="btn" onclick="downloadTex()">Download resume (.tex)</button>
+          <button class="btn" onclick="viewOS()">Enter the desktop ↗</button>
         </div>
-    </div>
-    <h3>Projects</h3>
-    <div class="project-item">
-        <div class="ProjectTitle">
-            <div>
-                <p>Calander</p>
-            </div>
-            <div>
-                <a href="https://github.com/sh4dhub4b4/Calander-">Github</a>
-            </div>
-        </div>
-        <div class="projectDetails">
-            I made it after the end of 1st semester.It's based on C.For more visit my Github page.
-        </div>
-    </div>
-    <div class="project-item">
-        <div class="ProjectTitle">
-            <div>
-                <p>CTF-Competition</p>
-            </div>
-            <div>
-                <a href="https://github.com/sh4dhub4b4/CTF-Competition">Github</a>
-            </div>
-        </div>
-        <div class="projectDetails">
-            I made it after the end of 3rd semester.It's based on HTML,CSS,JavaScript.For more visit my Github page.
-        </div>
-    </div>
+      </div>
+      <div class="face" id="face" aria-hidden="true">
+        <svg viewBox="0 0 112 112">
+          <defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#58a62b"/><stop offset=".55" stop-color="#8ed463"/><stop offset="1" stop-color="#8ed463"/>
+          </linearGradient></defs>
+          <rect x="3" y="3" width="106" height="106" rx="28" fill="url(#hg)"/>
+          <rect x="14" y="11" width="84" height="16" rx="8" fill="rgba(14,18,32,.62)"/>
+          <circle cx="21" cy="19" r="3" fill="#ff5f57"/><circle cx="33" cy="19" r="3" fill="#febc2e"/><circle cx="45" cy="19" r="3" fill="#28c840"/>
+          <g class="eyeG"><rect x="21" y="47" width="27" height="25" rx="9" fill="#fff"/>
+            <rect x="21" y="47" width="27" height="25" rx="9" fill="none" stroke="rgba(14,18,32,.85)" stroke-width="3"/>
+            <circle class="pupil" cx="35" cy="60" r="6" fill="#0b0e14"/></g>
+          <g class="eyeG"><rect x="64" y="47" width="27" height="25" rx="9" fill="#fff"/>
+            <rect x="64" y="47" width="27" height="25" rx="9" fill="none" stroke="rgba(14,18,32,.85)" stroke-width="3"/>
+            <circle class="pupil" cx="77" cy="60" r="6" fill="#0b0e14"/></g>
+          <path d="M61 28h-10" stroke="rgba(14,18,32,.85)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M42 89 Q56 99 70 89" stroke="rgba(14,18,32,.85)" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </section>
+    <main class="wrap">
+      <section class="sec" id="sec-projects">
+        <div class="k2">Selected work</div><h2>Featured projects</h2>
+        <div class="grid3">${cards}</div>
+        <div class="k2" style="margin-top:46px">Everything — ${projects.length} projects</div>
+        ${grouped}
+      </section>
+      <section class="sec" id="sec-writings">
+        <div class="k2">Notebook</div><h2>Writings</h2>
+        <div style="margin-top:18px">${essays}</div>
+      </section>
+      <section class="sec" id="sec-about">
+        <div class="k2">About</div><h2>The human behind the OS</h2>
+        <div class="craft" style="max-width:720px"><div><span>I design</span>Flows that read like a product before a line of code — booking maps, chat, verification, agent pipelines.</div><div><span>I build</span>Go / Python / TypeScript backends, React front ends, sandboxes and scrapers — wired end to end.</div></div>
+        <p class="lead">This page is generated from an editable dataset. Open the desktop, add or edit a project, and it appears here too; the same data exports to adnan_resume.tex.</p>
+      </section>
     </main>
+    <footer id="foot"><div class="in"><span>adnan — security · rentals · agents</span><span><button style="color:var(--acc);border:none;background:none;cursor:pointer" onclick="viewOS()">enter the desktop ↗</button> · <button style="color:var(--acc);border:none;background:none;cursor:pointer" onclick="downloadTex()">resume .tex</button></span></div></footer>`;
+}
 
+/* ================= terminal ================= */
+const CMDS={
+  help:"list every command",
+  projects:"list all projects",
+  cats:"list categories",
+  open:"open <name> — open a project",
+  cat:"cat <name> — read a project file",
+  ls:"apps on this desktop",
+  skills:"stack summary",
+  writings:"open the notebook",
+  about:"open about me",
+  theme:"toggle light / dark",
+  clear:"wipe console",
+  whoami:"who you are",
+  resume:"download adnan_resume.tex",
+  neofetch:"system info, nerd-style",
+  simon:"simon says",
+  sudo:"elevate (noop)",
+  banner:"banner <text>",
+  ponytail:"how this page is built",
+  wasm:"run a wasm program — wasm [file] [args…], bare = catalog"
+};
+const WASM_CATALOG={demo:"embedded offline hello (no network)", "hello.wasi":"WASI hello world", echo:"prints its own arguments"};
+function termOut(w,html){const o=document.getElementById("win-"+cssid(w.id)).querySelector("#termout");const d=document.createElement("div");d.innerHTML=html;o.appendChild(d);o.scrollTop=o.scrollHeight;}
+function runCmd(raw,w){
+  w.hist=w.hist||[];if(raw&&w.hist[w.hist.length-1]!==raw)w.hist.push(raw);w.hi=-1;
+  termOut(w,`<span class="cmd"><span style="color:var(--acc)">adnan@adnan-os</span><span style="color:var(--wmut)">:~$</span> ${raw||""}</span>`);
+  const [c,...rest]=raw.split(/\s+/);const s=(c||"").toLowerCase();const q=rest.join(" ").toLowerCase();
+  const proj=q?projects.filter(p=>p.name.toLowerCase().includes(q)):[];
+  if(s==="help"){termOut(w,"<span class='dim'>catalog of commands</span>");Object.entries(CMDS).forEach(([k,d])=>termOut(w,`&nbsp;&nbsp;<b class='ok'>${k}</b><span class='dim'> — ${d.replace(/[<>]/g,m=>m==='<'?'&lt;':'&gt;')}</span>`));}
+  else if(s==="projects"){termOut(w,`<span class='dim'>${projects.length} projects</span>`);projects.forEach(p=>termOut(w,`&nbsp;&nbsp;<span class='ok'>[${p.status}]</span> ${p.name}<span class='dim'> — ${p.cat}</span>`));}
+  else if(s==="cats")termOut(w,"&nbsp;&nbsp;"+CATS.join(" · "));
+  else if(s==="ls")termOut(w,"&nbsp;&nbsp;about · projects · writings · settings · kb · "+(owner?"＋ new project":"")+" (+ open any project via <b>open</b> &lt;name&gt;)");
+  else if(s==="skills")termOut(w,"&nbsp;&nbsp;Go, Python, TypeScript, React/Next.js, Node, FastAPI, PostgreSQL, Supabase, Redis, Docker, Kubernetes, WebSockets, Playwright, MCP &amp; agent tooling.");
+  else if((s==="open")&&proj.length){openApp("project",proj[0].id);termOut(w,`&nbsp;&nbsp;opened <b>${proj[0].name}</b>`);}
+  else if((s==="open")&&!proj.length)termOut(w,"<span class='err'>&nbsp;&nbsp;no project matching: "+q+"</span>");
+  else if(s==="cat"){if(!proj.length){termOut(w,"<span class='err'>&nbsp;&nbsp;cat: no project matching \""+q+"\"</span>");}else{const p=proj[0];termOut(w,`<span class='dim'>—— ${p.name} · ${p.cat} · [${p.status}]${p.ai?" · AI":""} ——</span>`);termOut(w,"&nbsp;&nbsp;"+p.desc);if(p.case&&p.case.problem)termOut(w,"<span class='dim'>&nbsp;&nbsp;problem:</span> "+p.case.problem);if(p.case&&p.case.approach)termOut(w,"<span class='dim'>&nbsp;&nbsp;approach:</span> "+p.case.approach);if(p.case&&p.case.outcome)termOut(w,"<span class='dim'>&nbsp;&nbsp;outcome:</span> "+p.case.outcome);termOut(w,`<span class='dim'>stack:</span> ${p.stack}`);}}
+  else if(s==="writings")openApp("essays");
+  else if(s==="about")openApp("about");
+  else if(s==="clear")document.getElementById("win-"+cssid(w.id)).querySelector("#termout").innerHTML="";
+  else if(s==="whoami")termOut(w,"&nbsp;&nbsp;adnan — full-stack developer. security, rentals, agents. the human this OS runs for.");
+  else if(s==="theme")toggleTheme();
+  else if(s==="resume")downloadTex();
+  else if(s==="neofetch"){termOut(w,`<pre style="color:var(--acc)">
+  ╔═╗╔═╗╔═╗
+  ╚═╗║╣ ╚═╗
+  ╚═╝╚═╝╚═╝  <span class='dim'>adnan/OS for a human</span>
+</pre>`);termOut(w,"&nbsp;&nbsp;<b>user</b>        adnan@adnan-os");termOut(w,"&nbsp;&nbsp;<b>kernel</b>      browser + vanilla js ("+projects.length+" projects mounted)");termOut(w,"&nbsp;&nbsp;<b>stack</b>       Go · Python · TS · React · Postgres · Docker · K8s");termOut(w,"&nbsp;&nbsp;<b>uptime</b>      since "+bootAt);}
+  else if(s==="simon")termOut(w,"&nbsp;&nbsp;simon says: this terminal knows 64 secrets. you now know negative one.");
+  else if(s==="sudo")termOut(w,"<span class='err'>&nbsp;&nbsp;nice try. sudo is a state of mind, not a binary.</span>");
+  else if(s==="banner")termOut(w,"&nbsp;&nbsp;·"+Array(9).join("─")+"·&nbsp;&nbsp;"+(rest.join(" ")||"adnan-os")+"&nbsp;&nbsp;·"+Array(9).join("─")+"·");
+  else if(s==="ponytail")termOut(w,"&nbsp;&nbsp;ponytail: the shortest working solution ships. this page is that solution.");
+  else if(s==="wasm"){
+    if(!rest[0]){
+      termOut(w,"<span class='dim'>&nbsp;&nbsp;programs (wasm &lt;name&gt; [args…]):</span>");
+      Object.entries(WASM_CATALOG).forEach(([k,d])=>termOut(w,`&nbsp;&nbsp;&nbsp;&nbsp;<b>${k}</b><span class='dim'> — ${d}</span>`));
+      termOut(w,"&nbsp;&nbsp;<span class='dim'>try: wasm echo hi there · wasm hello.wasi</span>");
+    }else if(rest[0]==="demo"){
+      const bytes=new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,127,3,2,1,0,5,3,1,0,1,7,17,2,6,109,101,109,111,114,121,2,0,4,109,97,105,110,0,0,10,6,1,4,0,65,16,11,11,22,1,0,65,0,11,16,72,101,108,108,111,32,102,114,111,109,32,87,65,83,77,33]);
+      WebAssembly.instantiate(bytes).then(r=>{
+        const m=r.instance.exports.memory,len=r.instance.exports.main();
+        termOut(w,`<span class='dim'>&nbsp;&nbsp;wasm32 · native engine · ${len} bytes written</span>`);
+        termOut(w,"&nbsp;&nbsp;"+new TextDecoder().decode(new Uint8Array(m.buffer,0,len)));
+      }).catch(e=>termOut(w,`<span class='err'>&nbsp;&nbsp;wasm error: ${e}</span>`));
+    }else runWasm(w,rest[0],rest.slice(1));
+  }
+  else if(!s)termOut(w,"");
+  else termOut(w,`<span class='err'>&nbsp;&nbsp;command not found: <b>${raw}</b> — try <b>help</b></span>`);
+}
+
+/* ================= start menu ================= */
+function menuItems(){
+  return [
+    {g:"W",t:"Website — portfolio view",fn:viewSite},
+    {g:"AB",t:"About me",fn:()=>openApp("about")},
+    {g:"PR",t:"Projects",fn:()=>openApp("projects")},
+    {g:">_",t:"Terminal",fn:()=>openApp("terminal")},
+    {g:"NB",t:"Writings",fn:()=>openApp("essays")},
+    {g:"SE",t:"Settings",fn:()=>openApp("settings")},
+    {g:"KB",t:"Knowledge base",fn:()=>openApp("kb")},
+    {g:"＋",t:"New project",admin:1,fn:()=>openEditorId()},
+    {g:"TEX",t:"Download resume (.tex)",fn:downloadTex},
+    {g:"◐",t:"Toggle light / dark",fn:toggleTheme},
+    {g:"·",t:"---",sep:1},
+    {g:"h",t:"help",cmd:"help"},{g:"p",t:"projects",cmd:"projects"},{g:"c",t:"cat <project>",cmd:"cat "},{g:"s",t:"skills",cmd:"skills"},{g:"w",t:"whoami",cmd:"whoami"},{g:"n",t:"neofetch",cmd:"neofetch"}
+  ];
+}
+function renderMenu(q){
+  q=(q||"").toLowerCase();
+  const F=[];
+  const L=menuItems().filter(i=>!i.sep&&i.t.toLowerCase().includes(q));
+  document.getElementById("mlist").innerHTML=L.map((it,i)=>{
+    F.push(()=>{closeMenu();if(it.cmd){openApp("terminal");setTimeout(()=>{const w=wins[wins.length-1];const inp=document.getElementById("win-"+cssid(w.id))?.querySelector(".term input");if(inp)inp.value="";runCmd(it.cmd.trim(),w);},30);}else it.fn();});
+    const hl=i=>`<b>${i}</b>`;const disp=q?it.t.replace(new RegExp("("+q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","i"),hl):it.t;
+    return `${it.admin&&!owner?"":`<button data-i="${i}" onclick="menuGo(${i})"><span class="mono">${it.g}</span><span>${disp}</span></button>`}`;
+  }).join("");
+  window.__F=F;
+}
+function menuGo(i){if(window.__F&&window.__F[i])window.__F[i]();}
+function toggleMenu(){const m=document.getElementById("menu");m.classList.toggle("open");if(m.classList.contains("open")){document.getElementById("msearch").value="";renderMenu("");document.getElementById("msearch").focus();}}
+function closeMenu(){document.getElementById("menu").classList.remove("open");}
+
+/* ================= misc ================= */
+const esc=s=>s.replace(/[\\#%&${}_^]/g,m=>"\\"+m).replace(/~/g,"\\textasciitilde{}");
+function downloadTex(){
+  const L=["\\documentclass[11pt,a4paper]{article}","\\usepackage[margin=2cm]{geometry}","\\usepackage[T1]{fontenc}","\\usepackage[utf8]{inputenc}","\\usepackage{lmodern}","\\usepackage{titlesec}","\\usepackage{enumitem}","\\usepackage[hidelinks]{hyperref}","\\setlist[itemize]{nosep,leftmargin=1.1em}","\\titleformat{\\section}{\\large\\bfseries}{}{0em}{}[\\titlerule]","\\pagestyle{empty}","\\begin{document}","\\begin{center}","{\\LARGE\\bfseries Adnan}\\\\[4pt]","\\small{Full-stack developer \\textbar{} security tooling, rental-marketplace platforms, AI agents}\\\\","\\small{\\textless{}your-email@example.com\\textgreater{}}","\\end{center}","\\vspace{6pt}","\\section{Selected Projects}"];
+  for(const p of projects.filter(p=>p.group==="main")){L.push(`\\item \\textbf{${esc(p.name)}} — ${esc(p.desc)} (${esc(p.status)}).`);if(p.stack&&p.stack!=="-")L.push(`\\textit{Stack:} ${esc(p.stack)}`);}
+  L.push("\\vspace{4pt}\\section{Also completed}");
+  for(const p of projects.filter(p=>p.group==="completed"))L.push(`\\item \\textbf{${esc(p.name)}} — ${esc(p.desc)}.`);
+  L.push("\\vspace{4pt}\\section{Hobby-time exploration \\& learning practice}");
+  for(const p of projects.filter(p=>p.group==="hobby"))L.push(`\\item ${esc(p.name)} — ${esc(p.desc)}`);
+  L.push("\\vspace{6pt}","\\section*{Skills}","\\small{Full-stack: Go, Python, TypeScript, React/Next.js, Node, FastAPI, PostgreSQL, Supabase, Redis, Docker, Kubernetes, WebSockets, Playwright, MCP \\& agent tooling}","\\end{document}");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([L.join("\n")],{type:"application/x-tex"}));a.download="adnan_resume.tex";a.click();URL.revokeObjectURL(a.href);
+}
+function exportData(){
+  const t="// adnan/OS — portfolio data. Source of truth; commit this to publish changes.\nwindow.PORTFOLIO_DATA="+JSON.stringify(projects,null,2)+";\n";
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/javascript"}));a.download="data.js";a.click();URL.revokeObjectURL(a.href);
+}
+function he(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function runWasm(w,name,args){
+  if(/\.\.|\//.test(name)){termOut(w,"<span class='err'>&nbsp;&nbsp;wasm: invalid program name</span>");return;}
+  fetch("./wasm/"+name+".wasm").then(r=>{if(!r.ok)throw new Error("no ./wasm/"+name+".wasm ("+r.status+")");return r.arrayBuffer();})
+  .then(buffer=>{
+    const S={mem:null};
+    const dv=()=>new DataView(S.mem.buffer);
+    const enc=new TextEncoder(),strs=[name,...args];
+    const out={1:"",2:""};
+    let argBytes=0;for(const t of strs)argBytes+=enc.encode(t).length+1;
+    function fd_write(fd,iovs,n,nw){
+      const d=dv();let total=0;
+      if(fd===1||fd===2){for(let i=0;i<n;i++){out[fd]+=new TextDecoder().decode(new Uint8Array(S.mem.buffer,d.getUint32(iovs+i*8,true),d.getUint32(iovs+i*8+4,true)));total+=d.getUint32(iovs+i*8+4,true);}}
+      d.setUint32(nw,total,true);return 0;
+    }
+    function proc_exit(c){const e=new Error("WasiExit "+c);e.code=c;e.wasiExit=true;throw e;}
+    function clock_time_get(id,prec,p){dv().setBigUint64(p,BigInt(Math.round(performance.now()*1e6)),true);return 0;}
+    function random_get(p,l){crypto.getRandomValues(new Uint8Array(S.mem.buffer,p,l));return 0;}
+    function args_sizes_get(a,b){dv().setUint32(a,strs.length,true);dv().setUint32(b,argBytes,true);return 0;}
+    function args_get(argv,envp){const d=dv();let p=0x2000;for(let i=0;i<strs.length;i++){d.setUint32(argv+i*4,p,true);const b=enc.encode(strs[i]+"\0");new Uint8Array(S.mem.buffer,p,b.length).set(b);p+=b.length;}return 0;}
+    function environ_sizes_get(n,b){dv().setUint32(n,0,true);dv().setUint32(b,0,true);return 0;}
+    function environ_get(e,s){return 0;}
+    function fd_close(fd){return fd>2?8:0;}
+    function fd_fdstat_get(fd,p){if(fd>2)return 8;const d=dv();d.setUint8(p,2);d.setUint16(p+2,0,true);d.setBigUint64(p+8,0n,true);d.setBigUint64(p+16,0n,true);return 0;}
+    function fd_prestat_get(fd,p){return 8;}
+    function fd_prestat_dir_name(fd,p,l){return 8;}
+    function fd_read(fd,iovs,n,nr){dv().setUint32(nr,0,true);return 0;}
+    function fd_seek(fd,o,w,p){return 8;}
+    function fd_tell(fd,p){return 8;}
+    // ponytail: demo-grade WASI — args pinned at 0x2000 (collision beyond 8KB data/stack), fd_read/fs are stubs (EBADF/ENOSYS). Upgrade: bump-alloc args from __heap_base + memory-backed fs when real programs need them.
+    const impl={fd_write,proc_exit,clock_time_get,random_get,args_sizes_get,args_get,environ_sizes_get,environ_get,fd_close,fd_fdstat_get,fd_prestat_get,fd_prestat_dir_name,fd_read,fd_seek,fd_tell};
+    const wasi=new Proxy({}, {get(t,p){return t[p]||((...a)=>{console.warn("wasm:",name,"unimplemented syscall",String(p));return 52;});}});
+    for(const k in impl)wasi[k]=impl[k];
+    return WebAssembly.instantiate(buffer,{"wasi_snapshot_preview1":wasi}).then(r=>{
+      S.mem=r.instance.exports.memory;
+      const f=r.instance.exports;
+      try{if(f._start)f._start();else if(f.main)f.main();}
+      catch(e){if(!(e&&e.wasiExit)){termOut(w,"<span class='err'>&nbsp;&nbsp;wasm panic: "+he(String(e&&e.message||e))+"</span>");return;}}
+      for(const ln of out[1].split("\n"))termOut(w,ln?"&nbsp;&nbsp;"+he(ln):"");
+      for(const ln of out[2].split("\n"))termOut(w,ln?"&nbsp;&nbsp;<span class='err'>"+he(ln)+"</span>":"");
+      if(!out[1]&&!out[2]&&(f.main||f._start))termOut(w,"<span class='dim'>&nbsp;&nbsp;"+name+" ran (exit 0, no output)</span>");
+    });
+  })
+  .catch(e=>termOut(w,"<span class='err'>&nbsp;&nbsp;wasm: "+he(e.message)+"</span>"));
+}
+function toggleTheme(){const t=document.documentElement.dataset.theme==="dark"?"light":"dark";setMode(t);}
+function setMode(v){document.documentElement.dataset.theme=v;store();}
+function setWall(v){document.getElementById("wall").className=v;store();}
+function rotWall(){const a=WALLS.map(x=>x[0]);const w=document.getElementById("wall").className;setWall(a[(a.indexOf(w)+1)%a.length]);}
+let accent="";
+function applyAccent(c){
+  const a=ACCENTS.find(r=>r[0]===c)||["#88c142","Mint","#9fd763"];
+  document.documentElement.style.setProperty("--acc",a[0]);document.documentElement.style.setProperty("--acc2",a[2]);
+  document.querySelectorAll(".accrow button").forEach(b=>b.classList.toggle("sel",b.dataset.c===c));
+  accent=c;
+}
+function setAcc(c){applyAccent(c);store();}
+function clock(){const d=new Date();document.getElementById("clock").innerHTML=d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+"<br>"+d.toLocaleDateString([],{year:"numeric",month:"numeric",day:"numeric"});}
+let bootAt="";function boot(){let b=0;const bar=document.getElementById("bootbar");const t=setInterval(()=>{b+=22;bar.style.width=Math.min(100,b)+"%";if(b>=100){clearInterval(t);setTimeout(()=>document.getElementById("boot").classList.add("hide"),200);bootAt=new Date().toLocaleString();}},55);}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeMenu();closeCtx();}});
+document.getElementById("msearch")?.addEventListener("keydown",e=>{if(e.key==="Enter"){const b=document.querySelector("#mlist button");if(b)b.click();}});
+document.getElementById("msearch")?.addEventListener("input",e=>renderMenu(e.target.value));
+document.addEventListener("pointerdown",e=>{if(!e.target.closest("#menu"))closeMenu();if(!e.target.closest(".ctx"))closeCtx();});
+document.addEventListener("contextmenu",e=>{
+  if(document.body.classList.contains("view-site"))return;
+  if(!e.target.closest(".win")&&!e.target.closest("#task")&&!e.target.closest("#menu")&&!e.target.closest(".icon")){
+    e.preventDefault();const m=document.getElementById("ctx");
+    m.innerHTML='<button onclick="openApp(\'terminal\');closeCtx()"><span class="mono">&#62;_</span>Open terminal</button><button onclick="openApp(\'projects\');closeCtx()"><span class="mono">PR</span>Projects</button><button onclick="openApp(\'settings\');closeCtx()"><span class="mono">SE</span>Settings</button><button onclick="rotWall();closeCtx()"><span class="mono">WF</span>Rotate wallpaper</button>';
+    m.style.left=Math.min(e.clientX,innerWidth-200)+"px";m.style.top=Math.min(e.clientY,innerHeight-190)+"px";m.classList.add("open");}
+});
+function closeCtx(){document.getElementById("ctx").classList.remove("open");}
+const KBS=[["final_projects_list.md","The vetted 19-project list"],["projects_context_map.md","Threads: security, rental, AI-agents"],["obsidian_vault.md","Obsidian graph of everything"],["collected_projects.md","Raw inventory + cuts and why"]];
+
+/* cursor-follow face — adhamdannaway-style: the face leans toward your cursor */
+const fc={x:0,y:0,tx:0,ty:0};
+document.addEventListener("pointermove",e=>{
+  const f=document.getElementById("face");if(!f)return;
+  const r=f.getBoundingClientRect();
+  fc.tx=((e.clientX-(r.left+r.width/2))/Math.max(r.width,1))*40;
+  fc.ty=((e.clientY-(r.top+r.height/2))/Math.max(r.height,1))*24;
+});
+function faceTick(){
+  if(document.body.classList.contains("view-site")){
+    const f=document.getElementById("face");if(!f)return requestAnimationFrame(faceTick);
+    fc.x+=(fc.tx-fc.x)*.09;fc.y+=(fc.ty-fc.y)*.09;
+    f.style.transform="translate("+fc.x+"px,"+fc.y+"px) rotate("+(fc.x/9).toFixed(2)+"deg)";
+    const dx=fc.x/4,dy=fc.y/3;
+    const ps=f.querySelectorAll(".pupil");
+    if(ps[0])ps[0].setAttribute("cx",String(35+dx));
+    if(ps[1])ps[1].setAttribute("cx",String(77+dx));
+    ps.forEach(p=>p.setAttribute("cy",String(60+dy)));
+  }
+  requestAnimationFrame(faceTick);
+}
+requestAnimationFrame(faceTick);
+loadPrefs();renderIcons();renderLand();setInterval(clock,1000);clock();boot();
+</script>
 </body>
 </html>
