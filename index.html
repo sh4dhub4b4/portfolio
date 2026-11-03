@@ -2348,15 +2348,15 @@ function initQuickTime(el, w) {
     if (volSlider) {
       volSlider.addEventListener("input", () => {
         video.volume = parseFloat(volSlider.value);
-        video. = (video.volume === 0);
-        if (volBtn) volBtn.textContent = video. ? "🔇" : "🔊";
+        video.muted = (video.volume === 0);
+        if (volBtn) volBtn.textContent = video.muted ? "🔇" : "🔊";
       });
     }
 
     if (volBtn) {
       volBtn.addEventListener("click", () => {
-        video. = !video.;
-        volBtn.textContent = video. ? "🔇" : "🔊";
+        video.muted = !video.muted;
+        volBtn.textContent = video.muted ? "🔇" : "🔊";
       });
     }
 
