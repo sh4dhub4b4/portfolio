@@ -1,6 +1,80 @@
-// adnan/OS — portfolio data. THIS IS THE SOURCE OF TRUTH for the site.
-// This file IS the edit surface: commit-able, reviewable, and only you can push it.
-// To edit: change it directly, or use index.html#admin (edit → "Export data.js") and replace this file, then git push.
+// adnan/OS — Unified Portfolio & Resume Data. THIS IS THE SOURCE OF TRUTH.
+// This single source of truth powers:
+// 1. The static web portfolio
+// 2. The desktop OS environment & apps
+// 3. The client-side dynamic PDF resume (adnan_resume.pdf)
+// 4. The LaTeX export (adnan_resume.tex)
+
+window.PORTFOLIO_PROFILE = {
+  name: "Adnan Sami",
+  title: "Developer & Security Enthusiast",
+  headline: "Full-stack developer — security tooling, rental-marketplace platforms, AI agents",
+  location: "Dhaka 1212, Bangladesh",
+  phone: "+88 01848130253",
+  email: "20020110imas@gmail.com",
+  github: "github.com/sh4dhub4b4",
+  githubUrl: "https://github.com/sh4dhub4b4",
+  linkedin: "linkedin.com/in/adnan-sami-7993b7332",
+  linkedinUrl: "https://www.linkedin.com/in/adnan-sami-7993b7332",
+  summary: "Computer Science undergraduate (GPA 3.95/4.00, BOSS Award) and AWS Certified Cloud Practitioner. Full-stack developer in Golang, React, and Python with a focus on microservices architecture, agentic AI tooling, and web security. Builds range from CTF platforms and code-execution systems to React Native mobile products and rental-marketplace websites. Gold badge holder on HackerRank and LeetCode.",
+  education: [
+    {
+      institution: "University of Information Technology Sciences (UITS)",
+      location: "Dhaka",
+      degree: "B.Sc. in Computer Science & Engineering",
+      period: "Autumn 2023 — Present",
+      gpa: "GPA: 3.95/4.00",
+      awards: "BOSS Award (Autumn 2023); Champion — Logicraft 2024"
+    },
+    {
+      institution: "Uttara High School and College",
+      location: "Dhaka",
+      degree: "Higher Secondary Certificate (HSC)",
+      period: "2021"
+    }
+  ],
+  skills: [
+    { category: "Languages", items: "Golang, Python, C++, Java, JavaScript, TypeScript, SQL" },
+    { category: "Frontend/UX", items: "React.js, Next.js, Redux, Vite, Tailwind CSS" },
+    { category: "Mobile", items: "React Native (Expo), Flutter" },
+    { category: "Backend", items: "Gin, FastAPI, Flask, Express, Supabase, Clerk, Redis, PostgreSQL (Neon), Render" },
+    { category: "Infra", items: "Docker, Kubernetes, Nginx, Cloudflare Tunnel, Git/GitHub Actions" },
+    { category: "AI/Agents", items: "MCP, Playwright, agent orchestration, LLM API integration (Mistral, Groq)" },
+    { category: "Concepts", items: "Data Structures, Algorithms (DSU, Segment Trees), Cybersecurity (CTF), Microservices" }
+  ],
+  experience: [
+    {
+      company: "Inovace Technologies Ltd",
+      location: "Dhaka",
+      role: "Intern",
+      period: "Mar 2025 — May 2025",
+      bullets: [
+        "Designed product schematics and implemented QA procedures improving assembly accuracy.",
+        "Collaborated with engineering teams to meet production goals."
+      ]
+    },
+    {
+      company: "UITS Cyber Security Wing",
+      location: "Dhaka",
+      role: "Member",
+      period: "Nov 2023 — Present",
+      bullets: [
+        "Mentored new members in CTF strategies and web security.",
+        "Managed collaborations with external university cybersecurity clubs."
+      ]
+    }
+  ],
+  achievements: [
+    "AWS Certified Cloud Practitioner (2026)",
+    "Finalist — MIST Hackathon (2025)",
+    "Champion — Logicraft (UITS Skillathon, 2024)",
+    "BOSS Award — Best Outstanding Student, Autumn Semester (2023)",
+    "Top 10 — UITS Cyber Security Contest (2023)",
+    "Gold badge — HackerRank, LeetCode"
+  ],
+  languages: "English: Fluent • Bangla: Native"
+};
+
 window.PORTFOLIO_DATA = [
   {
     "id": 1,
